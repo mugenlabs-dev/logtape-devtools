@@ -8,6 +8,8 @@
   "routes": [
     "/",
     "/docs",
+    "/changelog",
+    "/changelog/website",
     "/developers",
     "/playground",
     "/about",
@@ -17,6 +19,8 @@
   "links": {
     "homepage": "https://logtape-devtools.mugenlabs.dev/",
     "docs": "https://logtape-devtools.mugenlabs.dev/docs",
+    "changelog": "https://logtape-devtools.mugenlabs.dev/changelog",
+    "websiteChangelog": "https://logtape-devtools.mugenlabs.dev/changelog/website",
     "developers": "https://logtape-devtools.mugenlabs.dev/developers",
     "playground": "https://logtape-devtools.mugenlabs.dev/playground",
     "about": "https://logtape-devtools.mugenlabs.dev/about",

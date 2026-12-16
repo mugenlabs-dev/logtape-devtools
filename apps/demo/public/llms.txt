@@ -28,6 +28,8 @@ Do not use this package as a production log shipping pipeline, a hosted logging 
 
 - [Docs homepage — @mugenlabs/logtape-devtools](https://logtape-devtools.mugenlabs.dev/)
 - [Documentation (same content, discoverable /docs URL)](https://logtape-devtools.mugenlabs.dev/docs)
+- [Package changelog — every release and the date it shipped](https://logtape-devtools.mugenlabs.dev/changelog)
+- [Website changelog](https://logtape-devtools.mugenlabs.dev/changelog/website)
 - [Developer portal](https://logtape-devtools.mugenlabs.dev/developers)
 - [Interactive playground](https://logtape-devtools.mugenlabs.dev/playground)
 - [About Mugenlabs / logtape-devtools](https://logtape-devtools.mugenlabs.dev/about)

@@ -1,0 +1,143 @@
+import type { SiteChange } from "../changelog/types";
+
+/**
+ * Changes to this website, newest first. Add an entry when a change a visitor
+ * can notice reaches production. Plain text, with `backticks` for code.
+ */
+export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: "2026-12-16",
+    items: [
+      {
+        tag: "Docs",
+        text: "This changelog: one log for the package and one for the website, each entry with the date it shipped.",
+      },
+      {
+        tag: "Design",
+        text: "The header's GitHub link is an icon button, next to the theme toggle.",
+      },
+    ],
+    prs: [32],
+    title: "Changelog",
+  },
+  {
+    date: "2026-10-20",
+    items: [
+      {
+        tag: "Infrastructure",
+        text: "The site sends a Content-Security-Policy, and files under `/assets/` are cached for a year.",
+      },
+      {
+        tag: "Fix",
+        text: "Dimmed text meets WCAG AA contrast, and the hidden floating buttons are out of the Tab order.",
+      },
+    ],
+    prs: [],
+    title: "Content Security Policy and contrast",
+  },
+  {
+    date: "2026-10-19",
+    items: [
+      {
+        tag: "Infrastructure",
+        text: "Analytics load only on the production site and never in automated browsers. Autocapture, session recording and feature flags are off, and Do Not Track is respected.",
+      },
+      {
+        tag: "Infrastructure",
+        text: "Every route sends `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`.",
+      },
+      {
+        tag: "Docs",
+        text: "The Privacy page says what the analytics collect.",
+      },
+    ],
+    prs: [],
+    title: "Quieter analytics and security headers",
+  },
+  {
+    date: "2026-10-09",
+    items: [
+      {
+        tag: "Infrastructure",
+        text: "Cookieless PostHog (EU) counts page visits and reports errors on this site. The npm package sends nothing.",
+      },
+    ],
+    prs: [12],
+    title: "Analytics and error tracking",
+  },
+  {
+    date: "2026-10-08",
+    items: [
+      {
+        tag: "Docs",
+        text: "New Developers, About, Contact and Privacy pages, a footer that links them, and the docs at `/docs` as well as the home page.",
+      },
+      {
+        tag: "Infrastructure",
+        text: "For agents: `llms.txt`, a Markdown home page for `Accept: text/markdown`, a site catalog at `/api/v1/site` with an OpenAPI description, a sitemap, and 404s as HTML, Markdown or JSON.",
+      },
+      {
+        tag: "Design",
+        text: "One set of colour tokens for both themes, fluid type, one focus ring, press feedback on controls and 44px touch targets in the header.",
+      },
+    ],
+    prs: [9, 10, 11],
+    title: "Pages for agents and a CSS foundation",
+  },
+  {
+    date: "2026-09-03",
+    items: [
+      {
+        tag: "Docs",
+        text: "A not-found page, a title for each route and a Skip to content link.",
+      },
+      {
+        tag: "Performance",
+        text: "The code highlighter loads when the first code block needs it.",
+      },
+      {
+        tag: "Fix",
+        text: "Headings follow their order, and the feature demos stay still under `prefers-reduced-motion`.",
+      },
+    ],
+    prs: [],
+    title: "Not-found page and route titles",
+  },
+  {
+    date: "2026-08-21",
+    items: [
+      {
+        tag: "Docs",
+        text: "Each feature on the home page has a small animated demo of the panel doing it.",
+      },
+    ],
+    prs: [],
+    title: "Animated feature demos",
+  },
+  {
+    date: "2026-07-25",
+    items: [
+      {
+        tag: "Docs",
+        text: "The docs cover 0.3.0: `createLogTapeDevtools()`, the `/sink` entry point and the renamed options.",
+      },
+      {
+        tag: "Playground",
+        text: "The playground is set up with `createLogTapeDevtools()`.",
+      },
+    ],
+    prs: [],
+    title: "Docs for 0.3.0",
+  },
+  {
+    date: "2026-04-13",
+    items: [
+      {
+        tag: "Docs",
+        text: "The site goes live with the docs and a playground that runs the panel.",
+      },
+    ],
+    prs: [],
+    title: "Launch",
+  },
+];

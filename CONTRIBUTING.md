@@ -76,6 +76,11 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets).
 
 The demo app is ignored by Changesets and is never versioned or published.
 
+The site's [changelog](https://logtape-devtools.mugenlabs.dev/changelog) is kept by hand in two files, newest entry first:
+
+- `apps/demo/src/content/changelog-package.ts`: add an entry when a version is published. Take the changes from `packages/core/CHANGELOG.md`, write them for someone upgrading, and use the npm publish date.
+- `apps/demo/src/content/changelog-website.ts`: add an entry when a change a visitor can notice reaches production.
+
 ## Conventions
 
 - **Formatting and linting**: [Biome](https://biomejs.dev) with the [Ultracite](https://www.ultracite.ai) preset (`biome.jsonc`), 100-column lines. Run `pnpm lint:fix` rather than hand-formatting. `pnpm install` sets `core.hooksPath` to `.githooks/` (unless you already set your own hooks path, or there's no git checkout); the `pre-push` hook runs `pnpm lint` so a format drift fails before CI. `git push --no-verify` skips it, and CI still runs the same check.

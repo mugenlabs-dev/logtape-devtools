@@ -6,6 +6,8 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { PackageChangelog } from "./changelog/package-changelog";
+import { WebsiteChangelog } from "./changelog/website-changelog";
 import { ORG_NAME, PACKAGE_NAME, SITE_DESCRIPTION, SITE_NAME } from "./content/site";
 import { Layout } from "./layout";
 import { capturePageview } from "./lib/analytics";
@@ -139,10 +141,42 @@ const privacyRoute = createRoute({
   path: "/privacy",
 });
 
+const changelogRoute = createRoute({
+  component: PackageChangelog,
+  getParentRoute: () => rootRoute,
+  head: () => ({
+    meta: [
+      { title: `Changelog · ${PACKAGE_NAME}` },
+      {
+        content: `Every release of ${PACKAGE_NAME}: what was added, changed, fixed or broken, and the date it reached npm.`,
+        name: "description",
+      },
+    ],
+  }),
+  path: "/changelog",
+});
+
+const changelogWebsiteRoute = createRoute({
+  component: WebsiteChangelog,
+  getParentRoute: () => rootRoute,
+  head: () => ({
+    meta: [
+      { title: `Website changelog · ${PACKAGE_NAME}` },
+      {
+        content: `Changes to the ${SITE_NAME} website, and the day each one reached production.`,
+        name: "description",
+      },
+    ],
+  }),
+  path: "/changelog/website",
+});
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   docsRoute,
   playgroundRoute,
+  changelogRoute,
+  changelogWebsiteRoute,
   developersRoute,
   aboutRoute,
   contactRoute,
