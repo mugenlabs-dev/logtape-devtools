@@ -291,7 +291,7 @@ The [changelog](https://logtape-devtools.mugenlabs.dev/changelog) lists every ch
 
 ## Development
 
-Requires Node 24 LTS (see `.nvmrc`) and pnpm >=10.
+Requires Node 26 LTS (see `.nvmrc`) and pnpm >=10.
 
 ```bash
 pnpm install
