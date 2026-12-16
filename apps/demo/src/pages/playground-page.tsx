@@ -2,8 +2,8 @@ import { configure, getLogger, reset } from "@logtape/logtape";
 import { createLogTapeDevtools } from "@mugenlabs/logtape-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Accordion } from "../docs/accordion";
 import { CodeBlock } from "../docs/code-block";
-import { ChevronRightIcon } from "../icons";
 import { captureException } from "../lib/analytics";
 
 // --- Source code shown to the user ---
@@ -301,20 +301,9 @@ export const PlaygroundPage = () => {
               Open the DevTools panel at the bottom of the page to see your logs.
             </p>
 
-            {/* Source code reference — padding on inner wrapper, not ::details-content (M7) */}
-            <details className="lt-accordion lt-card group border border-border-secondary bg-card-bg">
-              <summary className="inline-flex w-full cursor-pointer list-none items-center gap-[0.4em] p-5 font-medium text-sm text-text-muted [&::-webkit-details-marker]:hidden">
-                <ChevronRightIcon
-                  className="lt-chevron lt-icon-cap transition-transform duration-200 group-open:rotate-90"
-                  size={14}
-                  style={{ transitionTimingFunction: "var(--ease-out)" }}
-                />
-                How this playground works
-              </summary>
-              <div className="px-5 pb-5">
-                <CodeBlock code={EXAMPLE_CODE} lang="tsx" />
-              </div>
-            </details>
+            <Accordion title="How this playground works">
+              <CodeBlock code={EXAMPLE_CODE} lang="tsx" />
+            </Accordion>
           </div>
         ) : (
           <div className="text-text-muted">Initializing LogTape…</div>
