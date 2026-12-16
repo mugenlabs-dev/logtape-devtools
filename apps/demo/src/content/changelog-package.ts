@@ -12,6 +12,27 @@ const release = (version: string) =>
 export const PACKAGE_RELEASES: PackageRelease[] = [
   {
     added: [
+      "The README has an Upgrading section, listing the changes since 0.3 that can need action when you update.",
+      "An open row names its detail with `aria-controls`.",
+    ],
+    breaking: [],
+    bump: "patch",
+    changed: ["Built with tsup 9 and TypeScript 6. The API and the panel are unchanged."],
+    date: "2026-12-16",
+    fixed: [
+      "`createLogStore({ maxRecords: Infinity })` and `setMaxSize(Infinity)` keep every record. They used to keep none, because a limit that was not finite was read as `0`.",
+      "In a narrow panel a row keeps its category and its message. The caller is left out of a list under 420px wide, and the time under 340px. Both are still in the open row's detail. The message used to be squeezed to nothing and the row ran past the edge of the list.",
+      "While the keyboard focus is on a row, the list stays where it is and catches up when the focus leaves it. Following new logs used to scroll the focused row out of the list, which dropped the focus to the page.",
+      "When the focused row goes away, because its record was evicted or filtered out, the focus moves to a row that is still there.",
+    ],
+    headline:
+      "A limit of Infinity keeps every record, and rows stay readable and keep the keyboard focus in a narrow panel.",
+    prs: [36, 37, 39, 40],
+    url: release("0.4.8"),
+    version: "0.4.8",
+  },
+  {
+    added: [
       "Changing a filter or the search tells a screen reader how many logs are left. The level toggles are a named group.",
       "A record's data can be scrolled from the keyboard when it is taller than its box.",
     ],
