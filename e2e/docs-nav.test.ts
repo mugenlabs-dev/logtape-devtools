@@ -18,10 +18,13 @@ test.describe("Docs section list", () => {
     await page.goto("./docs");
     const nav = page.getByRole("navigation", { name: "On this page" });
 
-    await page.getByRole("heading", { name: "API Reference" }).scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 400);
-
-    await expect(nav.locator("[aria-current]")).toHaveText("API Reference");
+    // The page is prerendered; the list follows the scroll once React hydrates.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByRole("heading", { name: "API Reference" }).scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 400);
+      await expect(nav.locator("[aria-current]")).toHaveText("API Reference", { timeout: 500 });
+    }).toPass();
   });
 
   test("the list is left out where it does not fit", async ({ page }) => {

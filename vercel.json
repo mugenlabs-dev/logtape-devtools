@@ -9,12 +9,12 @@
   "ignoreCommand": "bash scripts/ci-changed.sh vercel",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build && pnpm --filter demo run build",
-  "outputDirectory": "apps/demo/dist",
+  "outputDirectory": "apps/demo/dist/client",
   "routes": [
     {
       "src": "/(.*)",
       "headers": {
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-HW5GLjlc/F8xdUSe77D7BMYpFaugFN7zDCGUplXFL7Y=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
         "Permissions-Policy": "camera=(), geolocation=(), microphone=(), browsing-topics=()",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-Content-Type-Options": "nosniff",
@@ -47,10 +47,10 @@
     },
     {
       "src": "^/$",
-      "dest": "/index.html",
       "headers": {
         "Vary": "Accept"
-      }
+      },
+      "continue": true
     },
     {
       "src": "^/docs/?$",
@@ -137,38 +137,6 @@
     {
       "src": "^/api(?:/.*)?$",
       "dest": "/api/error"
-    },
-    {
-      "src": "^/playground/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/docs/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/changelog/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/changelog/website/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/developers/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/about/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/contact/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "^/privacy/?$",
-      "dest": "/index.html"
     },
     {
       "src": "/(.*)",

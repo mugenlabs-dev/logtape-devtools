@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -7,7 +8,23 @@ export default defineConfig({
   define: {
     "import.meta.env.VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? ""),
   },
-  plugins: [tailwindcss(), react()],
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      // The playground is not here: its panel and loggers exist only in the browser.
+      pages: [
+        { path: "/", prerender: { enabled: true } },
+        { path: "/docs", prerender: { enabled: true } },
+        { path: "/developers", prerender: { enabled: true } },
+        { path: "/about", prerender: { enabled: true } },
+        { path: "/contact", prerender: { enabled: true } },
+        { path: "/privacy", prerender: { enabled: true } },
+        { path: "/changelog", prerender: { enabled: true } },
+        { path: "/changelog/website", prerender: { enabled: true } },
+      ],
+    }),
+    react(),
+  ],
   resolve: {
     dedupe: ["react", "react-dom"],
   },

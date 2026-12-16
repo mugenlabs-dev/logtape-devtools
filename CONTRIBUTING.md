@@ -9,7 +9,7 @@ This is a pnpm workspace monorepo.
 | Path | Contents |
 | --- | --- |
 | `packages/core` | The published package, `@mugenlabs/logtape-devtools`. Source in `src/`, Storybook config in `.storybook/`, bundled with tsup |
-| `apps/demo` | Demo and documentation site (Vite + React + TanStack Router), deployed at logtape-devtools.mugenlabs.dev. Not published — it is in the Changesets ignore list |
+| `apps/demo` | Demo and documentation site (Vite + React + TanStack Start), deployed at logtape-devtools.mugenlabs.dev. The build prerenders every page to HTML, and `scripts/csp-meta.mjs` then lists each page's inline scripts by hash in its Content-Security-Policy. Not published — it is in the Changesets ignore list |
 | `e2e` | Playwright specs that drive the demo app and assert against a real DevTools panel |
 | `scripts` | One-off repo scripts (e.g. OG image generation) |
 

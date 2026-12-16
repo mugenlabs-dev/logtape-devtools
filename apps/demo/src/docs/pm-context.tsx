@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export const MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PM = (typeof MANAGERS)[number];
@@ -26,7 +26,12 @@ interface PmContextValue {
 const PmContext = createContext<PmContextValue | null>(null);
 
 export const PmProvider = ({ children }: { children: ReactNode }) => {
-  const [pm, setPmState] = useState<PM>(readStoredPm);
+  // The prerendered HTML shows pnpm, so hydration starts there and the saved choice follows.
+  const [pm, setPmState] = useState<PM>("pnpm");
+
+  useEffect(() => {
+    setPmState(readStoredPm());
+  }, []);
 
   const setPm = useCallback((next: PM) => {
     setPmState(next);
