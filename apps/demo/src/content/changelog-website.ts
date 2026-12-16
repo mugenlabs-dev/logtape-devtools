@@ -17,6 +17,10 @@ export const SITE_CHANGES: SiteChange[] = [
         text: "The header's GitHub link is an icon button, next to the theme toggle.",
       },
       {
+        tag: "Playground",
+        text: "The panel in the playground can be used from the keyboard: Tab moves past the category field, the fields show a focus ring, and the small controls are easier to hit. Times show milliseconds.",
+      },
+      {
         tag: "Fix",
         text: "The Docs, Developers, About, Contact and Privacy pages have their own title in the browser tab, and each page has one description.",
       },

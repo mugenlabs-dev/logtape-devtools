@@ -4,6 +4,7 @@ import type { DevtoolsLogRecord, LogLevel } from "../types";
 import { LogList } from "./components/log-list";
 import { Toolbar } from "./components/toolbar";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon, PauseIcon, PlayIcon, Trash2Icon } from "./icons";
+import { ensurePluginStyles } from "./plugin-styles";
 import { theme } from "./theme";
 
 interface Props {
@@ -18,7 +19,21 @@ const rootStyle = {
   fontFamily: theme.fontFamily.sans,
   height: "100%",
   overflow: "hidden",
+  position: "relative",
 } as const;
+
+/** Read by screen readers only. */
+const visuallyHiddenStyle = {
+  clipPath: "inset(50%)",
+  height: "1px",
+  overflow: "hidden",
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
+
+/** The smallest a pointer target may be (WCAG 2.2, 2.5.8). */
+const MIN_TARGET = "24px";
 
 const sidebarStyle = {
   flexShrink: 0,
@@ -49,6 +64,7 @@ const sidebarToggleStyle = {
   cursor: "pointer",
   fontFamily: theme.fontFamily.sans,
   fontSize: theme.fontSize.md,
+  minHeight: MIN_TARGET,
   padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
   transition: "color 0.1s",
 } as const;
@@ -69,8 +85,10 @@ const compactButtonStyle = {
   cursor: "pointer",
   fontFamily: theme.fontFamily.sans,
   fontSize: theme.fontSize.sm,
+  minHeight: MIN_TARGET,
+  minWidth: MIN_TARGET,
   padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
-  transition: "filter 0.1s",
+  transition: "border-color 0.1s",
 } as const;
 
 // The store is process-wide, so on a server it holds every request's logs.
@@ -82,6 +100,13 @@ function categoryKeyOf(record: DevtoolsLogRecord): string {
   return record.categoryKey ?? record.category.join(".");
 }
 
+const describeMatches = (shown: number, total: number, filtering: boolean): string => {
+  if (!filtering) {
+    return `Showing all ${total} logs`;
+  }
+  return `${shown} of ${total} logs match`;
+};
+
 export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
   const [paused, setPaused] = useState(false);
   const [pausedRecords, setPausedRecords] = useState<DevtoolsLogRecord[]>([]);
@@ -91,6 +116,8 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const sidebarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(ensurePluginStyles, []);
 
   // A collapsed sidebar is 0px wide but its controls are still in the DOM, so
   // keep them out of the Tab order and the accessibility tree. Set through the
@@ -162,8 +189,24 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
     });
   }, [records, levelFilter, categoryFilter, searchText]);
 
+  const filtering = levelFilter.size > 0 || categoryFilter.length > 0 || searchText !== "";
+
+  // Say how many logs a filter leaves when the filter changes, not on every
+  // new log: a busy logger would never let a screen reader finish.
+  const filterKey = JSON.stringify([[...levelFilter].sort(), categoryFilter, searchText]);
+  const [matches, setMatches] = useState({ filterKey, text: "" });
+  if (matches.filterKey !== filterKey) {
+    setMatches({
+      filterKey,
+      text: describeMatches(filteredRecords.length, records.length, filtering),
+    });
+  }
+
   return (
-    <div style={rootStyle}>
+    <div data-lt-root="" data-testid="logtape-devtools-panel" style={rootStyle}>
+      <span role="status" style={visuallyHiddenStyle}>
+        {matches.text}
+      </span>
       <div
         data-testid="logtape-sidebar"
         ref={sidebarRef}
@@ -196,6 +239,7 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
           <button
             aria-expanded={sidebarOpen}
             data-lt-clear-btn=""
+            data-lt-interactive=""
             onClick={() => setSidebarOpen((v) => !v)}
             style={sidebarToggleStyle}
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
@@ -215,6 +259,8 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
                   : `${filteredRecords.length} / ${records.length} logs`}
               </span>
               <button
+                aria-label={paused ? "Resume" : "Pause"}
+                data-lt-button=""
                 data-lt-interactive=""
                 onClick={paused ? handleResume : handlePause}
                 style={{
@@ -230,6 +276,8 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
                 {paused ? <PlayIcon size={12} /> : <PauseIcon size={12} />}
               </button>
               <button
+                aria-label="Clear"
+                data-lt-button=""
                 data-lt-interactive=""
                 onClick={handleClear}
                 style={compactButtonStyle}
@@ -244,6 +292,7 @@ export const LogTapeDevtoolsPlugin = ({ store }: Props) => {
         <LogList
           autoScroll={!paused}
           expandedId={expandedId}
+          filtered={records.length > 0}
           onToggle={setExpandedId}
           records={filteredRecords}
         />

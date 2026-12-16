@@ -1,6 +1,6 @@
 import { safeStringify } from "../../safe-json";
 import type { DevtoolsLogRecord } from "../../types";
-import { formatTime } from "../format";
+import { categoryLabel, formatDateTime } from "../format";
 import { getLevelColors, theme } from "../theme";
 
 const detailRowStyle = {
@@ -18,6 +18,7 @@ const detailLabelStyle = {
 } as const;
 
 const detailValueStyle = {
+  color: theme.colors.textPrimary,
   fontSize: theme.fontSize.base,
   wordBreak: "break-all",
 } as const;
@@ -48,6 +49,7 @@ const propertiesStyle = {
   margin: 0,
   maxHeight: "200px",
   overflow: "auto",
+  overscrollBehavior: "contain",
   padding: theme.spacing.lg,
   whiteSpace: "pre-wrap",
   wordBreak: "break-all",
@@ -80,12 +82,12 @@ export const LogDetail = ({ record }: { record: DevtoolsLogRecord }) => {
 
   return (
     <div data-testid="log-detail" style={{ ...containerStyle, background: levelColors.bg }}>
-      <DetailRow label="Time">{formatTime(record.timestamp)}</DetailRow>
+      <DetailRow label="Time">{formatDateTime(record.timestamp)}</DetailRow>
       <DetailRow label="Level">
         <span style={{ color: levelColors.color, fontWeight: 600 }}>{record.level}</span>
       </DetailRow>
       <DetailRow label="Category">
-        <span style={categoryStyle}>{record.category.join(".")}</span>
+        <span style={categoryStyle}>{categoryLabel(record.category.join("."))}</span>
       </DetailRow>
       {record.caller ? (
         <DetailRow label="Caller">
@@ -98,7 +100,18 @@ export const LogDetail = ({ record }: { record: DevtoolsLogRecord }) => {
 
       {hasProperties && (
         <DetailRow label="Data">
-          <pre style={propertiesStyle}>{getPropertiesJson(record)}</pre>
+          {/* Focusable, so the keyboard can scroll data taller than the box. */}
+          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot hold preformatted text */}
+          <pre
+            aria-label="Data"
+            data-lt-interactive=""
+            role="group"
+            style={propertiesStyle}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region has to take focus
+            tabIndex={0}
+          >
+            {getPropertiesJson(record)}
+          </pre>
         </DetailRow>
       )}
     </div>

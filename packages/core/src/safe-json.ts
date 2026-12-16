@@ -21,12 +21,15 @@ function toSerializable(value: unknown): unknown {
       break;
   }
   if (value instanceof Error) {
+    // `name` comes from the prototype. `message`, `stack`, `cause` and
+    // `AggregateError.errors` are own properties JSON skips because they are
+    // not enumerable, and custom fields such as `code` are own properties too.
     const error: Record<string, unknown> = { message: value.message, name: value.name };
-    if (value.stack) {
-      error.stack = value.stack;
-    }
-    if ("cause" in value && value.cause !== undefined) {
-      error.cause = value.cause;
+    for (const key of Object.getOwnPropertyNames(value)) {
+      const field = (value as unknown as Record<string, unknown>)[key];
+      if (field !== undefined && !(key === "stack" && field === "")) {
+        error[key] = field;
+      }
     }
     return error;
   }

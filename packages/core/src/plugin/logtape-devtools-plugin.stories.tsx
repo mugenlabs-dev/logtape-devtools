@@ -124,9 +124,10 @@ export const ClearKeepsCategoryFilter: Story = {
       });
       await expect(canvas.getByTitle("Remove lib.http")).toBeInTheDocument();
     });
-    await step("The chip can still be removed", async () => {
+    await step("The chip can still be removed, and focus stays in the panel", async () => {
       await userEvent.click(canvas.getByTitle("Remove lib.http"));
       await expect(canvas.queryByTitle("Remove lib.http")).not.toBeInTheDocument();
+      await expect(canvas.getByTestId("category-input")).toHaveFocus();
     });
   },
 };
@@ -161,6 +162,111 @@ export const CollapsedSidebarIsInert: Story = {
       await expect(sidebar.contains(document.activeElement)).toBe(false);
       await userEvent.click(canvas.getByRole("button", { name: /Show controls/ }));
       await waitFor(() => expect(sidebar.inert).toBe(false));
+    });
+  },
+};
+
+export const Paused: Story = {
+  decorators: [withLogStore(typicalRecords)],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("Pause, and stay paused", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: /Pause/ }));
+      await expect(canvas.getByRole("button", { name: /Resume/ })).toBeInTheDocument();
+    });
+  },
+};
+
+export const CollapsedSidebar: Story = {
+  decorators: [withLogStore(typicalRecords)],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("The compact controls are named", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: /Hide controls/ }));
+      // The sidebar's own buttons are still in the page, inert.
+      await expect(canvas.getByTitle("Pause")).toHaveAccessibleName("Pause");
+      await expect(canvas.getByTitle("Clear")).toHaveAccessibleName("Clear");
+    });
+  },
+};
+
+export const SearchWithNoMatches: Story = {
+  decorators: [withLogStore(typicalRecords)],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("Says the filters hide the logs", async () => {
+      await userEvent.type(canvas.getByTestId("search-input"), "no-log-says-this");
+      await waitFor(() => {
+        expect(canvas.getByText("No logs match the filters")).toBeInTheDocument();
+      });
+    });
+    await step("Announces how many logs are left", async () => {
+      await expect(canvas.getByRole("status")).toHaveTextContent(
+        `0 of ${typicalRecords.length} logs match`
+      );
+    });
+    await step("A log that arrives does not announce again", async () => {
+      getActiveStoryStore().addRecord(makeRecord({ level: "info", messageText: "one more" }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await expect(canvas.getByRole("status")).toHaveTextContent(
+        `0 of ${typicalRecords.length} logs match`
+      );
+    });
+  },
+};
+
+const longData = Object.fromEntries(
+  Array.from({ length: 40 }, (_, index) => [`field${index}`, `value ${index}`])
+);
+
+export const ExpandedRowWithLongData: Story = {
+  decorators: [
+    withLogStore([
+      makeRecord({
+        category: ["app", "db"],
+        level: "error",
+        messageText: "Query failed",
+        properties: {
+          ...longData,
+          error: Object.assign(new Error("connection reset"), { code: "ECONNRESET" }),
+        },
+      }),
+    ]),
+  ],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("Open the row", async () => {
+      await userEvent.click(await canvas.findByTestId("log-row"));
+      await canvas.findByTestId("log-detail");
+    });
+    await step("The data scrolls, and the keyboard can reach it", async () => {
+      const data = canvas.getByRole("group", { name: "Data" });
+      await expect(data.scrollHeight).toBeGreaterThan(data.clientHeight);
+      data.focus();
+      await expect(data).toHaveFocus();
+    });
+    await step("An error keeps its own fields", async () => {
+      await expect(canvas.getByRole("group", { name: "Data" })).toHaveTextContent("ECONNRESET");
+    });
+  },
+};
+
+export const RootCategory: Story = {
+  decorators: [
+    withLogStore([
+      makeRecord({ category: [], level: "info", messageText: "From the root logger" }),
+    ]),
+  ],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("The row names the root logger", async () => {
+      const row = await canvas.findByTestId("log-row");
+      await expect(within(row).getByText("(root)")).toBeInTheDocument();
+    });
+    await step("So does its category option", async () => {
+      await userEvent.click(canvas.getByTestId("category-input"));
+      const body = within(document.body);
+      await userEvent.click(await body.findByRole("option", { name: "(root)" }));
+      await expect(canvas.getByRole("button", { name: "Remove (root)" })).toBeInTheDocument();
+      await expect(canvas.getAllByTestId("log-row")).toHaveLength(1);
+      // While its list is open, Base UI hides the rest of the page from screen readers.
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(body.queryByRole("option")).not.toBeInTheDocument());
     });
   },
 };

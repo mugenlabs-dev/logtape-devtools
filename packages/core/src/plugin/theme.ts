@@ -5,7 +5,8 @@ export const theme = {
     background: "#1e1e1e",
     border: "#333",
     borderFocus: "#6366f1",
-    borderInput: "#444",
+    // The outline is what marks a field out, so it keeps 3:1 against the panel.
+    borderInput: "#6e6e6e",
 
     levels: {
       // `text` sits on `badge` and keeps at least 4.5:1 contrast against it.
