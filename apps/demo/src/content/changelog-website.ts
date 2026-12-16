@@ -10,6 +10,29 @@ export const SITE_CHANGES: SiteChange[] = [
     items: [
       {
         tag: "Docs",
+        text: "The docs have a list of their sections beside the content on wide screens, marking the one you are reading, and a new Troubleshooting section.",
+      },
+      {
+        tag: "Docs",
+        text: "The full documentation is available as Markdown at `/llms-full.txt`, and `/docs` returns it to a request that asks for `text/markdown`.",
+      },
+      {
+        tag: "Infrastructure",
+        text: "`/api/v1/site` answers a method it does not support with 405 and `OPTIONS` with 204, and unknown `/api` paths with a 404, all as `application/problem+json`.",
+      },
+      {
+        tag: "Fix",
+        text: "The Start Auto-Log button keeps its contrast in the light theme while the pointer is on it.",
+      },
+    ],
+    prs: [36],
+    title: "Docs sidebar and Markdown docs",
+  },
+  {
+    date: "2026-12-16",
+    items: [
+      {
+        tag: "Docs",
         text: "This changelog: one log for the package and one for the website, each entry with the date it shipped.",
       },
       {

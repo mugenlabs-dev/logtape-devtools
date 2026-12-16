@@ -308,8 +308,9 @@ select {
     text-decoration: underline;
   }
 
+  /* 20%, not more: the accent label on it must keep 4.5:1 in the light theme. */
   .lt-control--accent-soft:hover {
-    background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+    background-color: color-mix(in srgb, var(--accent) 20%, transparent);
   }
 
   .lt-control--danger-soft:hover {
@@ -376,6 +377,17 @@ select {
 
 .content-grid > .full-bleed {
   grid-column: full;
+}
+
+/* Docs section list: only where it fits beside the content */
+.lt-docs-sidebar {
+  display: none;
+}
+
+@media (min-width: 1048px) {
+  .lt-docs-sidebar {
+    display: block;
+  }
 }
 
 /* -------------------------------------------------------------------------- */
