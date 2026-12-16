@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { emitAllLevels, openDevToolsPanel, waitForPlaygroundReady } from "./helpers";
 
-// Only the deployed site sends the Content-Security-Policy header, so this
-// guards the preview run: a stale script hash or a blocked resource fails here.
+// The local server and the preview both send the Content-Security-Policy from
+// vercel.json. A stale script hash or a blocked resource fails here.
 const recordViolations = async (page: Page) => {
   await page.addInitScript(() => {
     const violations: string[] = [];

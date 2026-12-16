@@ -73,9 +73,6 @@ test.describe("Accessibility", () => {
   test("the open panel passes axe with logs, an open row, filters and no controls", async ({
     page,
   }) => {
-    // A toggle fades between its on and off colours. Mid-fade it has neither, and axe
-    // would measure that. The panel turns its transitions off under reduced motion.
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("./playground");
     await waitForPlaygroundReady(page);
     await openDevToolsPanel(page);

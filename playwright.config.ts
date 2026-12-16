@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const baseURL = process.env.BASE_URL ?? "http://localhost:3001";
+const baseURL = process.env.BASE_URL ?? "http://127.0.0.1:3001";
 const isRemote = process.env.BASE_URL !== undefined;
 
 export default defineConfig({
@@ -25,10 +25,10 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "pnpm build && pnpm dev:demo",
+          command: "pnpm build && pnpm --filter demo run build && node scripts/serve-demo-dist.mjs",
           reuseExistingServer: process.env.CI === undefined,
           timeout: 180_000,
-          url: "http://localhost:3001",
+          url: baseURL,
         },
       }),
 });

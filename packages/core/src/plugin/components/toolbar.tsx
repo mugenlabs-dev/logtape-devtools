@@ -117,7 +117,10 @@ const LevelToggle = ({
         minWidth: "30px",
         padding: "3px 0",
         textAlign: "center" as const,
-        transition: "background 0.15s, border-color 0.15s, color 0.15s",
+        // Border only. Fading fill and text between the lit chip (dark on the
+        // level colour) and the unlit one (level colour on the panel) passes
+        // through a pair that is under 4.5:1. The warning chip is the worst.
+        transition: "border-color 0.15s",
       }}
       title={`Filter ${level} logs`}
       type="button"
