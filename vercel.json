@@ -53,7 +53,48 @@
       }
     },
     {
+      "src": "^/docs/?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/markdown(.*)"
+        }
+      ],
+      "dest": "/llms-full.txt",
+      "headers": {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      }
+    },
+    {
+      "src": "^/docs/?$",
+      "headers": {
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/index\\.md$",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/404\\.md$",
+      "headers": {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
       "src": "^/api/v1/site/?$",
+      "methods": ["GET", "HEAD"],
       "dest": "/api/v1/site.json",
       "headers": {
         "Access-Control-Allow-Origin": "*",
@@ -94,15 +135,8 @@
       "handle": "filesystem"
     },
     {
-      "src": "^/api/(.*)$",
-      "dest": "/api-404.json",
-      "status": 404,
-      "headers": {
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "no-store",
-        "Content-Type": "application/problem+json; charset=utf-8",
-        "Link": "</openapi.json>; rel=\"service-desc\"; type=\"application/vnd.oai.openapi+json\", </llms.txt>; rel=\"alternate\""
-      }
+      "src": "^/api(?:/.*)?$",
+      "dest": "/api/error"
     },
     {
       "src": "^/playground/?$",
@@ -150,7 +184,8 @@
       "headers": {
         "Cache-Control": "public, max-age=0, must-revalidate",
         "Content-Type": "text/markdown; charset=utf-8",
-        "Vary": "Accept"
+        "Vary": "Accept",
+        "X-Robots-Tag": "noindex"
       }
     },
     {

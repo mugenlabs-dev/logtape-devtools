@@ -19,6 +19,7 @@
   "links": {
     "homepage": "https://logtape-devtools.mugenlabs.dev/",
     "docs": "https://logtape-devtools.mugenlabs.dev/docs",
+    "docsMarkdown": "https://logtape-devtools.mugenlabs.dev/llms-full.txt",
     "changelog": "https://logtape-devtools.mugenlabs.dev/changelog",
     "websiteChangelog": "https://logtape-devtools.mugenlabs.dev/changelog/website",
     "developers": "https://logtape-devtools.mugenlabs.dev/developers",

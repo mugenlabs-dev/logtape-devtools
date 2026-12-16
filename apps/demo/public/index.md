@@ -10,7 +10,7 @@ Do not expect a hosted REST API, remote log ingestion service, or official CLI t
 
 ## Start here
 
-- [Full documentation](https://logtape-devtools.mugenlabs.dev/docs) — installation, quick start, API reference
+- [Full documentation](https://logtape-devtools.mugenlabs.dev/docs) — installation, quick start, API reference ([as Markdown](https://logtape-devtools.mugenlabs.dev/llms-full.txt))
 - [Changelog](https://logtape-devtools.mugenlabs.dev/changelog) — every release and the date it shipped
 - [Developer portal](https://logtape-devtools.mugenlabs.dev/developers) — links for agents and humans
 - [Playground](https://logtape-devtools.mugenlabs.dev/playground) — live demo
