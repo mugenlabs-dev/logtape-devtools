@@ -1,6 +1,7 @@
 import type { Decorator } from "@storybook/react";
 import { useEffect, useRef } from "react";
-import { createLogStore, type LogStore } from "../../store";
+import type { LogStore } from "../../store";
+import { createLogStore } from "../../store";
 import type { DevtoolsLogRecord } from "../../types";
 import { theme } from "../theme";
 

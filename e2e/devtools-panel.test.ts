@@ -69,7 +69,7 @@ test.describe("DevTools Panel", () => {
           return false;
         }
         const spans = toolbar.querySelectorAll("span");
-        return Array.from(spans).some((s) => /^\d+$/.test(s.textContent?.trim() ?? ""));
+        return Array.from(spans).some((s) => /^\d+$/u.test(s.textContent?.trim() ?? ""));
       },
       { timeout: 5000 }
     );

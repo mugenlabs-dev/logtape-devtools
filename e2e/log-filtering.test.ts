@@ -38,7 +38,7 @@ test.describe("Log Filtering", () => {
         }
       );
       for (const haystack of haystacks) {
-        const tokens = haystack.split(/[^a-z0-9_./:-]+/).filter((token) => token.length >= 5);
+        const tokens = haystack.split(/[^a-z0-9_./:-]+/u).filter((token) => token.length >= 5);
         for (const token of tokens) {
           const matches = haystacks.filter((candidate) => candidate.includes(token));
           if (matches.length === 1) {

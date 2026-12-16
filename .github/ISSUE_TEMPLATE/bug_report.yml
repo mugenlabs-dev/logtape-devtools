@@ -1,6 +1,6 @@
 name: Bug report
 description: Something in the sink or the panel does not work as documented.
-labels: [bug]
+labels: [ bug ]
 body:
   - type: textarea
     id: what-happened

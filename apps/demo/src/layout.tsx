@@ -3,7 +3,8 @@ import { BookOpen, History } from "lucide-react";
 import { useCallback, useRef } from "react";
 import { GITHUB_REPO_URL, SITE_URL } from "./content/site";
 import { GradualBlur } from "./gradual-blur";
-import { type AnimatedIconHandle, GithubIcon, PlayIcon } from "./icons";
+import type { AnimatedIconHandle } from "./icons";
+import { GithubIcon, PlayIcon } from "./icons";
 import { PackageName } from "./package-name";
 import { HEADER_ICON_BUTTON, ThemeToggle } from "./theme-toggle";
 
@@ -24,7 +25,7 @@ const NavLink = ({
 
   return (
     <Link
-      className={`lt-nav-link lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 font-medium text-sm max-sm:px-2 ${
+      className={`lt-nav-link lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 text-sm font-medium max-sm:px-2 ${
         isActive ? "bg-accent/15 text-accent-text" : "text-text-muted"
       }`}
       to={to}
@@ -65,14 +66,14 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-svh">
       {/* Header */}
-      <a className="lt-skip-link sr-only z-[60] bg-accent text-sm text-white" href="#main-content">
+      <a className="lt-skip-link bg-accent sr-only z-[60] text-sm text-white" href="#main-content">
         Skip to content
       </a>
-      <header className="lt-site-header border-border-primary border-b bg-header-bg backdrop-blur-md">
+      <header className="lt-site-header border-border-primary bg-header-bg border-b backdrop-blur-md">
         <div className="content-grid content-grid--header">
           <div className="flex items-center justify-between py-3">
             <Link
-              className="flex shrink-0 items-center gap-2 font-semibold text-text-primary"
+              className="text-text-primary flex shrink-0 items-center gap-2 font-semibold"
               to="/"
             >
               <img
@@ -110,8 +111,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
       {/* Footer — extra bottom padding so links clear the fixed GradualBlur on docs */}
       <footer className={`border-border-primary border-t py-10 ${isDocsPage ? "pb-40" : "pb-16"}`}>
         <div className="content-grid">
-          <div className="flex flex-col gap-4 text-sm text-text-muted">
-            <p className="m-0 font-mono text-text-secondary">
+          <div className="text-text-muted flex flex-col gap-4 text-sm">
+            <p className="text-text-secondary m-0 font-mono">
               <PackageName />
             </p>
             <p className="m-0">

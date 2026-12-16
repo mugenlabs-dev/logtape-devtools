@@ -1,4 +1,5 @@
-import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
+import type { ReactNode } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 export const MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PM = (typeof MANAGERS)[number];

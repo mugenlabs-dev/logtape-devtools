@@ -1,7 +1,8 @@
 import type { LogRecord, Sink } from "@logtape/logtape";
 import { createRecordCloner } from "./clone";
 import { safeStringify } from "./safe-json";
-import { defaultLogStore, type LogStore } from "./store";
+import type { LogStore } from "./store";
+import { defaultLogStore } from "./store";
 import type { DevtoolsLogRecord, LogLevel } from "./types";
 
 function renderMessage(message: readonly unknown[]): string {
@@ -23,9 +24,9 @@ function renderMessage(message: readonly unknown[]): string {
 // ---------------------------------------------------------------------------
 
 // V8 (Chrome/Node/Edge): "    at functionName (file:line:col)"
-const v8FrameRe = /at\s+(?:.*?\s+\()?(.+?):(\d+):(\d+)\)?$/;
+const v8FrameRe = /at\s+(?:.*?\s+\()?(?<file>.+?):(?<line>\d+):(?<column>\d+)\)?$/u;
 // SpiderMonkey (Firefox) / JSC (Safari): "functionName@file:line:col"
-const smFrameRe = /(?:^|@)(.+?):(\d+):(\d+)$/;
+const smFrameRe = /(?:^|@)(?<file>.+?):(?<line>\d+):(?<column>\d+)$/u;
 
 // Frames from LogTape and from this package, matched on the file path only so
 // user files and functions with "logtape" in their name still count:
@@ -33,7 +34,7 @@ const smFrameRe = /(?:^|@)(.+?):(\d+):(\d+)$/;
 //   (`@logtape/logtape`, `@logtape_logtape.js`, `@mugenlabs/logtape-devtools`)
 // - this repo's own source and build, when the demo links the workspace package
 const internalFrameRe =
-  /@logtape[/_]|@mugenlabs[/_]logtape-devtools|[/\\]logtape-devtools[/\\]packages[/\\]core[/\\]/;
+  /@logtape[/_]|@mugenlabs[/_]logtape-devtools|[/\\]logtape-devtools[/\\]packages[/\\]core[/\\]/u;
 
 /** First stack frame outside LogTape and this package, as `file:line:col`. */
 export function parseCallerFrame(stack: string): string | undefined {
@@ -59,7 +60,7 @@ export function parseCallerFrame(stack: string): string | undefined {
     // Extract just the filename from the full path/URL
     const fileName =
       filePath
-        .replace(/[?#].*$/, "")
+        .replace(/[?#].*$/u, "")
         .split("/")
         .pop() ?? filePath;
 

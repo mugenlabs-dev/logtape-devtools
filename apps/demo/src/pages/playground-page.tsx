@@ -150,7 +150,7 @@ const statusTexts: Record<number, string> = {
   503: "Service Unavailable",
 };
 
-const placeholderRe = /\{(\w+)\}/g;
+const placeholderRe = /\{(?<key>\w+)\}/gu;
 
 function randomProps(template: string): Record<string, unknown> {
   const props: Record<string, unknown> = {};
@@ -226,24 +226,24 @@ export const PlaygroundPage = () => {
   );
 
   return (
-    <div className="py-12 pb-96 content-grid content-grid--header">
+    <div className="content-grid content-grid--header py-12 pb-96">
       <div>
         <h1
-          className="mb-2 font-bold text-text-primary"
+          className="text-text-primary mb-2 font-bold"
           style={{ fontSize: "var(--text-page-title)" }}
         >
           Playground
         </h1>
-        <p className="mb-8 text-text-muted">
+        <p className="text-text-muted mb-8">
           Generate logs to see them appear in the LogTape DevTools panel below.
         </p>
 
         {ready ? (
           <div className="space-y-6">
             {/* Auto-log controls */}
-            <div className="lt-wrap-safe lt-card items-center gap-4 border border-border-secondary bg-card-bg p-5">
+            <div className="lt-wrap-safe lt-card border-border-secondary bg-card-bg items-center gap-4 border p-5">
               <button
-                className={`lt-control lt-cta rounded-lg px-5 font-semibold text-sm ${
+                className={`lt-control lt-cta rounded-lg px-5 text-sm font-semibold ${
                   autoLog
                     ? "lt-control--danger-soft bg-red-500/15 text-red-400"
                     : "lt-control--accent-soft bg-accent/15 text-accent-text"
@@ -253,10 +253,10 @@ export const PlaygroundPage = () => {
               >
                 {autoLog ? "⏹ Stop Auto-Log" : "▶ Start Auto-Log"}
               </button>
-              <label className="flex items-center gap-2 text-sm text-text-muted">
+              <label className="text-text-muted flex items-center gap-2 text-sm">
                 Speed:
                 <select
-                  className="rounded-md border border-border-secondary bg-bg-tertiary px-3 py-1.5 text-sm text-text-primary"
+                  className="border-border-secondary bg-bg-tertiary text-text-primary rounded-md border px-3 py-1.5 text-sm"
                   onChange={(e) => setSpeed(Number(e.target.value))}
                   value={speed}
                 >
@@ -269,8 +269,8 @@ export const PlaygroundPage = () => {
             </div>
 
             {/* Manual log buttons */}
-            <div className="lt-card border border-border-secondary bg-card-bg p-5">
-              <h3 className="mb-3 font-medium text-sm text-text-muted">Emit single log:</h3>
+            <div className="lt-card border-border-secondary bg-card-bg border p-5">
+              <h3 className="text-text-muted mb-3 text-sm font-medium">Emit single log:</h3>
               <div className="lt-wrap-safe gap-2">
                 {levels.map((level) => {
                   const colorMap: Record<string, string> = {
@@ -284,7 +284,7 @@ export const PlaygroundPage = () => {
                   };
                   return (
                     <button
-                      className={`lt-control lt-cta rounded-md px-4 font-mono font-semibold text-sm ${colorMap[level]}`}
+                      className={`lt-control lt-cta rounded-md px-4 font-mono text-sm font-semibold ${colorMap[level]}`}
                       key={level}
                       onClick={() => emitOne(level)}
                       type="button"
@@ -297,7 +297,7 @@ export const PlaygroundPage = () => {
             </div>
 
             {/* Hint */}
-            <p className="text-sm text-text-dimmed">
+            <p className="text-text-dimmed text-sm">
               Open the DevTools panel at the bottom of the page to see your logs.
             </p>
 

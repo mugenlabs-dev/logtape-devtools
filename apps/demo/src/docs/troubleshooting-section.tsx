@@ -7,7 +7,7 @@ const Code = ({ children }: { children: ReactNode }) => (
 );
 
 const Answers = ({ children }: { children: ReactNode }) => (
-  <ul className="list-disc space-y-2 ps-5 text-sm text-text-muted leading-relaxed marker:text-accent-text">
+  <ul className="text-text-muted marker:text-accent-text list-disc space-y-2 ps-5 text-sm leading-relaxed">
     {children}
   </ul>
 );

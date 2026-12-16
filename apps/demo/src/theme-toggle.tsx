@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
-import { type AnimatedIconHandle, MoonIcon, SunIcon } from "./icons";
+import type { AnimatedIconHandle } from "./icons";
+import { MoonIcon, SunIcon } from "./icons";
 import { useTheme } from "./theme-context";
 
 /** The header's icon buttons: this toggle and the GitHub link. */

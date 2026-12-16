@@ -36,8 +36,8 @@ export const Default: Story = {
   play: async ({ canvas, step }) => {
     await step("Verify toolbar renders", async () => {
       await canvas.findByTestId("toolbar");
-      await expect(canvas.getByRole("button", { name: /Pause/ })).toBeInTheDocument();
-      await expect(canvas.getByRole("button", { name: /Clear/ })).toBeInTheDocument();
+      await expect(canvas.getByRole("button", { name: /Pause/u })).toBeInTheDocument();
+      await expect(canvas.getByRole("button", { name: /Clear/u })).toBeInTheDocument();
       await expect(canvas.getByText("5")).toBeInTheDocument();
       await expect(canvas.getByText("logs")).toBeInTheDocument();
     });
@@ -187,7 +187,7 @@ export const TabClosesTheCategoryList: Story = {
 export const PauseResume: Story = {
   play: async ({ canvas, userEvent, step, args }) => {
     await step("Click pause button", async () => {
-      const pauseBtn = canvas.getByRole("button", { name: /Pause/ });
+      const pauseBtn = canvas.getByRole("button", { name: /Pause/u });
       await userEvent.click(pauseBtn);
       await expect(args.onPause).toHaveBeenCalledTimes(1);
     });

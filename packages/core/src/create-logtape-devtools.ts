@@ -1,9 +1,9 @@
-import {
-  createLogTapeDevtoolsPlugin,
-  type LogTapeDevtoolsPluginOptions,
-} from "./plugin/create-logtape-devtools-plugin";
-import { createDevtoolsSink, type DevtoolsSinkOptions } from "./sink";
-import { defaultLogStore, type LogStore } from "./store";
+import type { LogTapeDevtoolsPluginOptions } from "./plugin/create-logtape-devtools-plugin";
+import { createLogTapeDevtoolsPlugin } from "./plugin/create-logtape-devtools-plugin";
+import type { DevtoolsSinkOptions } from "./sink";
+import { createDevtoolsSink } from "./sink";
+import type { LogStore } from "./store";
+import { defaultLogStore } from "./store";
 
 /** Options for {@link createLogTapeDevtools}. */
 export interface CreateLogTapeDevtoolsOptions {

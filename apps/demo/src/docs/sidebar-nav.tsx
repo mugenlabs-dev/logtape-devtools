@@ -30,8 +30,8 @@ const NavItem = ({
     aria-current={active ? "location" : undefined}
     className={`lt-control flex items-center gap-2 border-s-2 px-3 py-2 text-[13px] ${
       active
-        ? "border-accent font-semibold text-text-primary"
-        : "border-transparent text-text-muted hover:text-text-primary"
+        ? "border-accent text-text-primary font-semibold"
+        : "text-text-muted hover:text-text-primary border-transparent"
     }`}
     href={`#${id}`}
     onClick={() => onClick(id)}
@@ -98,7 +98,7 @@ export const SidebarNav = () => {
       aria-label="On this page"
       className="sticky top-[calc(var(--header-block-size)+1.25rem)] flex flex-col gap-1.5"
     >
-      <span className="mb-2 px-3 font-semibold text-[11px] text-text-dimmed uppercase tracking-wide">
+      <span className="text-text-dimmed mb-2 px-3 text-[11px] font-semibold tracking-wide uppercase">
         On this page
       </span>
       {sections.map((section) => (

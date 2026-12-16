@@ -34,7 +34,7 @@ const newestPublished = (name, range) => {
 
 // "^18.0.0 || ^19.0.0": oldest is 18.0.0, latest is the newest published 19.x.
 const pick = (name, range) => {
-  const bounds = range.match(/\d+\.\d+\.\d+/g);
+  const bounds = range.match(/\d+\.\d+\.\d+/gu);
   if (!bounds) {
     throw new Error(`Cannot read a version from the ${name} peer range "${range}"`);
   }

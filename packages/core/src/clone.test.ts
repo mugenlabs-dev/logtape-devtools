@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noExcessiveClassesPerFile: each test declares the class it clones
 import {
   createRecordCloner,
   MAX_DEPTH,
@@ -29,7 +30,7 @@ describe("createRecordCloner", () => {
     const source = {
       date: new Date(0),
       map: new Map([["a", { n: 1 }]]),
-      re: /x+/gi,
+      re: /x+/giu,
       set: new Set([1, 2]),
     };
     const copy = clone(source) as typeof source;
@@ -37,7 +38,7 @@ describe("createRecordCloner", () => {
     expect(copy.date).not.toBe(source.date);
     expect(copy.date.getTime()).toBe(0);
     expect(copy.re).toBeInstanceOf(RegExp);
-    expect(copy.re.flags).toBe("gi");
+    expect(copy.re.flags).toBe("giu");
     expect(copy.map).toBeInstanceOf(Map);
     expect(copy.map.get("a")).toStrictEqual({ n: 1 });
     expect(copy.map.get("a")).not.toBe(source.map.get("a"));

@@ -8,7 +8,7 @@ test.describe("Docs section list", () => {
 
     await nav.getByRole("link", { name: "Production" }).click();
 
-    await expect(page).toHaveURL(/#production$/);
+    await expect(page).toHaveURL(/#production$/u);
     await expect(page.getByRole("heading", { name: "Production" })).toBeInViewport();
     await expect(nav.locator("[aria-current]")).toHaveText("Production");
   });

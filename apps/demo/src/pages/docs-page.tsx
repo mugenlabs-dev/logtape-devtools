@@ -8,7 +8,8 @@ import { PmProvider } from "../docs/pm-context";
 import { SectionTitle } from "../docs/section-title";
 import { SidebarNav } from "../docs/sidebar-nav";
 import { TroubleshootingSection } from "../docs/troubleshooting-section";
-import { type AnimatedIconHandle, ArrowUpIcon } from "../icons";
+import type { AnimatedIconHandle } from "../icons";
+import { ArrowUpIcon } from "../icons";
 
 const SINK_CODE = `import { configure } from "@logtape/logtape";
 import { createLogTapeDevtools } from "@mugenlabs/logtape-devtools";
@@ -151,7 +152,7 @@ const FloatingButtons = () => {
       {/* Scroll to documentation */}
       <div className="lt-float-wrap">
         <button
-          className={`lt-float lt-float--docs lt-cta inline-flex items-center gap-[0.4em] rounded-full border border-accent/30 bg-bg-primary/80 px-5 font-medium text-accent-text text-sm shadow-lg backdrop-blur-md ${
+          className={`lt-float lt-float--docs lt-cta border-accent/30 bg-bg-primary/80 text-accent-text inline-flex items-center gap-[0.4em] rounded-full border px-5 text-sm font-medium shadow-lg backdrop-blur-md ${
             showDocs ? "is-visible" : "is-hidden"
           }`}
           inert={!showDocs}
@@ -166,7 +167,7 @@ const FloatingButtons = () => {
       {/* Scroll to top */}
       <div className="lt-float-wrap lt-float-wrap--end">
         <button
-          className={`lt-float lt-float--top lt-hit-44 flex size-10 items-center justify-center rounded-full border border-border-secondary bg-bg-primary/80 text-text-muted shadow-md backdrop-blur-md ${
+          className={`lt-float lt-float--top lt-hit-44 border-border-secondary bg-bg-primary/80 text-text-muted flex size-10 items-center justify-center rounded-full border shadow-md backdrop-blur-md ${
             showTop ? "is-visible" : "is-hidden"
           }`}
           inert={!showTop}
@@ -188,13 +189,13 @@ export const DocsPage = () => (
     {/* Hero */}
     <section className="relative overflow-clip" style={{ paddingBlock: "var(--space-hero-block)" }}>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08),transparent_70%)]" />
-      <div className="relative content-grid">
+      <div className="content-grid relative">
         <div className="text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border-secondary bg-bg-secondary px-4 py-1.5 text-sm text-text-muted">
-            <span className="size-2 shrink-0 rounded-full bg-accent-green" />
+          <div className="border-border-secondary bg-bg-secondary text-text-muted mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm">
+            <span className="bg-accent-green size-2 shrink-0 rounded-full" />
             Built for{" "}
             <a
-              className="lt-link-underline text-text-primary underline decoration-border-secondary underline-offset-2"
+              className="lt-link-underline text-text-primary decoration-border-secondary underline underline-offset-2"
               href="https://logtape.org"
               rel="noopener noreferrer"
               target="_blank"
@@ -203,7 +204,7 @@ export const DocsPage = () => (
             </a>
             {" & "}
             <a
-              className="lt-link-underline text-text-primary underline decoration-border-secondary underline-offset-2"
+              className="lt-link-underline text-text-primary decoration-border-secondary underline underline-offset-2"
               href="https://tanstack.com/devtools"
               rel="noopener noreferrer"
               target="_blank"
@@ -220,25 +221,25 @@ export const DocsPage = () => (
               width={96}
             />
             <h1
-              className="font-bold text-text-primary leading-tight tracking-tight"
+              className="text-text-primary leading-tight font-bold tracking-tight"
               style={{ fontSize: "var(--text-hero)" }}
             >
               LogTape DevTools
             </h1>
           </div>
-          <p className="mx-auto mb-10 max-w-xl text-lg text-text-muted leading-relaxed">
+          <p className="text-text-muted mx-auto mb-10 max-w-xl text-lg leading-relaxed">
             A TanStack DevTools plugin that brings your LogTape logs into a dedicated, filterable
             panel. See everything your app is logging without leaving DevTools.
           </p>
           <div className="flex justify-center gap-4">
             <a
-              className="lt-control lt-control--filled lt-cta rounded-lg bg-accent px-6 font-semibold text-white"
+              className="lt-control lt-control--filled lt-cta bg-accent rounded-lg px-6 font-semibold text-white"
               href="#installation"
             >
               Get Started
             </a>
             <Link
-              className="lt-control lt-control--ghost lt-cta rounded-lg border border-border-secondary bg-bg-secondary px-6 font-semibold text-text-primary"
+              className="lt-control lt-control--ghost lt-cta border-border-secondary bg-bg-secondary text-text-primary rounded-lg border px-6 font-semibold"
               to="/playground"
             >
               Try Playground
@@ -252,12 +253,12 @@ export const DocsPage = () => (
     <FeaturesSection />
 
     {/* Docs content, with the section list beside it where there is room */}
-    <div className="pb-40 content-grid content-grid--header">
+    <div className="content-grid content-grid--header pb-40">
       <div className="flex gap-12">
         <aside className="lt-docs-sidebar w-[200px] shrink-0">
           <SidebarNav />
         </aside>
-        <div className="mx-auto min-w-0 max-w-3xl flex-1">
+        <div className="mx-auto max-w-3xl min-w-0 flex-1">
           {/* Installation */}
           <section className="mb-16" id="installation">
             <SectionTitle id="install" subtitle="Add to your project as a dev dependency">
@@ -267,14 +268,14 @@ export const DocsPage = () => (
             <PmProvider>
               <div className="space-y-6">
                 <div>
-                  <h3 className="mb-3 font-medium text-sm text-text-muted">
+                  <h3 className="text-text-muted mb-3 text-sm font-medium">
                     Install logtape-devtools:
                   </h3>
                   <InstallBlock packages="@mugenlabs/logtape-devtools" />
                 </div>
 
                 <div>
-                  <h3 className="mb-3 font-medium text-sm text-text-muted">
+                  <h3 className="text-text-muted mb-3 text-sm font-medium">
                     Or install everything at once (including peer dependencies):
                   </h3>
                   <InstallBlock packages="@mugenlabs/logtape-devtools @logtape/logtape @tanstack/react-devtools" />
@@ -292,20 +293,20 @@ export const DocsPage = () => (
             <div className="space-y-8">
               <div>
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-accent font-bold text-white text-xs">
+                  <span className="bg-accent flex size-7 items-center justify-center rounded-full text-xs font-bold text-white">
                     1
                   </span>
-                  <h3 className="font-semibold text-text-primary">Configure the LogTape sink</h3>
+                  <h3 className="text-text-primary font-semibold">Configure the LogTape sink</h3>
                 </div>
                 <CodeBlock code={SINK_CODE} lang="typescript" />
               </div>
 
               <div>
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-accent font-bold text-white text-xs">
+                  <span className="bg-accent flex size-7 items-center justify-center rounded-full text-xs font-bold text-white">
                     2
                   </span>
-                  <h3 className="font-semibold text-text-primary">Add the DevTools plugin</h3>
+                  <h3 className="text-text-primary font-semibold">Add the DevTools plugin</h3>
                 </div>
                 <CodeBlock code={PLUGIN_CODE} lang="tsx" />
               </div>
@@ -321,21 +322,21 @@ export const DocsPage = () => (
               Advanced Setup
             </SectionTitle>
 
-            <p className="mb-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mb-4 text-sm leading-relaxed">
               <code className="text-text-primary">createLogTapeDevtools()</code> is a thin wrapper
               over <code className="text-text-primary">createDevtoolsSink</code> and{" "}
               <code className="text-text-primary">createLogTapeDevtoolsPlugin</code>. Call them
               separately when you need a reference to the store — for a custom buffer size, isolated
               stores in tests, or clearing logs programmatically.
             </p>
-            <p className="mb-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mb-4 text-sm leading-relaxed">
               The package root pulls in React, since the panel is a React component. If your LogTape
               configuration is shared with a server entry point, a worker, or any non-React bundle,
               import from the{" "}
               <code className="text-text-primary">@mugenlabs/logtape-devtools/sink</code> subpath
               instead — it exports the sink, the store and the types with no React dependency.
             </p>
-            <p className="mb-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mb-4 text-sm leading-relaxed">
               With React Server Components (Next.js App Router), the package root is marked{" "}
               <code className="text-text-primary">"use client"</code>, so a Server Component can
               render the panel. Anything server code imports from the root is a client reference,
@@ -351,7 +352,7 @@ export const DocsPage = () => (
               Production
             </SectionTitle>
 
-            <p className="mb-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mb-4 text-sm leading-relaxed">
               The panel is a development tool. Guard the mount behind a build-time flag so your
               bundler can tree-shake it — and{" "}
               <code className="text-text-primary">@tanstack/react-devtools</code> along with it —
@@ -361,10 +362,10 @@ export const DocsPage = () => (
             </p>
             <CodeBlock code={PRODUCTION_CODE} lang="tsx" />
 
-            <p className="mt-6 mb-3 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mt-6 mb-3 text-sm leading-relaxed">
               Two behaviours make the sink itself cheap to leave in place:
             </p>
-            <ul className="space-y-2 text-sm text-text-muted leading-relaxed">
+            <ul className="text-text-muted space-y-2 text-sm leading-relaxed">
               <li className="flex gap-2">
                 <span className="text-accent-text">•</span>
                 <span>
@@ -391,13 +392,13 @@ export const DocsPage = () => (
                 </span>
               </li>
             </ul>
-            <p className="mt-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mt-4 text-sm leading-relaxed">
               Records are still buffered in memory when no panel is mounted. If you do not want that
               either, keep the sink out of your production LogTape configuration, or pass{" "}
               <code className="text-text-primary">createLogStore(&#123; maxRecords: 0 &#125;)</code>
               , which makes the sink return before doing any work.
             </p>
-            <p className="mt-4 text-sm text-text-muted leading-relaxed">
+            <p className="text-text-muted mt-4 text-sm leading-relaxed">
               <strong className="text-text-primary">
                 Records are copied when they are logged, within size limits.
               </strong>{" "}
@@ -422,51 +423,51 @@ export const DocsPage = () => (
             <div className="space-y-8">
               {/* createLogTapeDevtools */}
               <div>
-                <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
+                <h3 className="text-accent-text mb-2 font-mono text-sm font-semibold">
                   createLogTapeDevtools(options?)
                 </h3>
-                <p className="mb-3 text-sm text-text-muted">
+                <p className="text-text-muted mb-3 text-sm">
                   Creates a LogTape sink and its matching DevTools plugin, both wired to the same
                   store. Returns{" "}
                   <code className="text-text-primary">&#123; sink, plugin &#125;</code>. This is the
                   recommended entry point.
                 </p>
-                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border border-border-secondary">
+                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border-border-secondary border">
                   <table className="lt-tabular w-full min-w-[480px] text-left text-sm">
-                    <thead className="border-border-secondary border-b bg-bg-tertiary">
+                    <thead className="border-border-secondary bg-bg-tertiary border-b">
                       <tr>
-                        <th className="px-4 py-2 font-medium text-text-muted">Option</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Type</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Default</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Description</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Option</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Type</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Default</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border-primary">
+                    <tbody className="divide-border-primary divide-y">
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">sink?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">sink?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">
                           Omit&lt;DevtoolsSinkOptions, "store"&gt;
                         </td>
-                        <td className="px-4 py-2 text-text-muted">&#123;&#125;</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-text-muted px-4 py-2">&#123;&#125;</td>
+                        <td className="text-text-muted px-4 py-2">
                           Sink options. The shared store is wired automatically.
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">plugin?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">plugin?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">
                           Omit&lt;LogTapeDevtoolsPluginOptions, "store"&gt;
                         </td>
-                        <td className="px-4 py-2 text-text-muted">&#123;&#125;</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-text-muted px-4 py-2">&#123;&#125;</td>
+                        <td className="text-text-muted px-4 py-2">
                           Plugin options. The shared store is wired automatically.
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">store?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
-                        <td className="px-4 py-2 text-text-muted">defaultLogStore</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">store?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">LogStore</td>
+                        <td className="text-text-muted px-4 py-2">defaultLogStore</td>
+                        <td className="text-text-muted px-4 py-2">
                           Store shared by the sink and the plugin.
                         </td>
                       </tr>
@@ -477,31 +478,31 @@ export const DocsPage = () => (
 
               {/* createDevtoolsSink */}
               <div>
-                <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
+                <h3 className="text-accent-text mb-2 font-mono text-sm font-semibold">
                   createDevtoolsSink(options?)
                 </h3>
-                <p className="mb-3 text-sm text-text-muted">
+                <p className="text-text-muted mb-3 text-sm">
                   Creates a LogTape sink that forwards log records to the devtools panel. Also
                   available from the React-free{" "}
                   <code className="text-text-primary">@mugenlabs/logtape-devtools/sink</code>{" "}
                   subpath.
                 </p>
-                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border border-border-secondary">
+                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border-border-secondary border">
                   <table className="lt-tabular w-full min-w-[480px] text-left text-sm">
-                    <thead className="border-border-secondary border-b bg-bg-tertiary">
+                    <thead className="border-border-secondary bg-bg-tertiary border-b">
                       <tr>
-                        <th className="px-4 py-2 font-medium text-text-muted">Option</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Type</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Default</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Description</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Option</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Type</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Default</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border-primary">
+                    <tbody className="divide-border-primary divide-y">
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">captureStackTrace?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
-                        <td className="px-4 py-2 text-text-muted">true</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">captureStackTrace?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">boolean</td>
+                        <td className="text-text-muted px-4 py-2">true</td>
+                        <td className="text-text-muted px-4 py-2">
                           Capture the source file and line of each log call via stack trace parsing.
                           Experimental and engine-dependent. Automatically disabled when{" "}
                           <code className="text-text-primary">process.env.NODE_ENV</code> is{" "}
@@ -513,10 +514,10 @@ export const DocsPage = () => (
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">forceStackTrace?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
-                        <td className="px-4 py-2 text-text-muted">false</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">forceStackTrace?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">boolean</td>
+                        <td className="text-text-muted px-4 py-2">false</td>
+                        <td className="text-text-muted px-4 py-2">
                           Capture stack traces even in production builds and while the panel is
                           closed. Only has an effect when{" "}
                           <code className="text-text-primary">captureStackTrace</code> is{" "}
@@ -524,10 +525,10 @@ export const DocsPage = () => (
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">store?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
-                        <td className="px-4 py-2 text-text-muted">defaultLogStore</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">store?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">LogStore</td>
+                        <td className="text-text-muted px-4 py-2">defaultLogStore</td>
+                        <td className="text-text-muted px-4 py-2">
                           Store to write records into. Must match the store given to the plugin.
                         </td>
                       </tr>
@@ -538,44 +539,44 @@ export const DocsPage = () => (
 
               {/* createLogTapeDevtoolsPlugin */}
               <div>
-                <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
+                <h3 className="text-accent-text mb-2 font-mono text-sm font-semibold">
                   createLogTapeDevtoolsPlugin(options?)
                 </h3>
-                <p className="mb-3 text-sm text-text-muted">
+                <p className="text-text-muted mb-3 text-sm">
                   Creates a TanStack DevTools plugin config object.
                 </p>
-                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border border-border-secondary">
+                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border-border-secondary border">
                   <table className="lt-tabular w-full min-w-[480px] text-left text-sm">
-                    <thead className="border-border-secondary border-b bg-bg-tertiary">
+                    <thead className="border-border-secondary bg-bg-tertiary border-b">
                       <tr>
-                        <th className="px-4 py-2 font-medium text-text-muted">Option</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Type</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Default</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Description</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Option</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Type</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Default</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border-primary">
+                    <tbody className="divide-border-primary divide-y">
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">defaultOpen?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
-                        <td className="px-4 py-2 text-text-muted">true</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">defaultOpen?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">boolean</td>
+                        <td className="text-text-muted px-4 py-2">true</td>
+                        <td className="text-text-muted px-4 py-2">
                           Whether the LogTape panel starts expanded in DevTools.
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">name?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">string</td>
-                        <td className="px-4 py-2 text-text-muted">"LogTape"</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">name?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">string</td>
+                        <td className="text-text-muted px-4 py-2">"LogTape"</td>
+                        <td className="text-text-muted px-4 py-2">
                           Display name shown in the DevTools tab bar.
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">store?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
-                        <td className="px-4 py-2 text-text-muted">shared default</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">store?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">LogStore</td>
+                        <td className="text-text-muted px-4 py-2">shared default</td>
+                        <td className="text-text-muted px-4 py-2">
                           Must match the store passed to{" "}
                           <code className="text-text-primary">createDevtoolsSink</code>.
                         </td>
@@ -587,31 +588,31 @@ export const DocsPage = () => (
 
               {/* createLogStore / defaultLogStore */}
               <div>
-                <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
+                <h3 className="text-accent-text mb-2 font-mono text-sm font-semibold">
                   createLogStore(options?)
                 </h3>
-                <p className="mb-3 text-sm text-text-muted">
+                <p className="text-text-muted mb-3 text-sm">
                   Creates an isolated log store. Records live in a fixed-capacity ring buffer, so
                   appending is O(1) and the oldest record is evicted once the buffer is full.
                   Listener notifications are coalesced into a microtask, so a synchronous burst of
                   log calls triggers a single re-render.
                 </p>
-                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border border-border-secondary">
+                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border-border-secondary border">
                   <table className="lt-tabular w-full min-w-[480px] text-left text-sm">
-                    <thead className="border-border-secondary border-b bg-bg-tertiary">
+                    <thead className="border-border-secondary bg-bg-tertiary border-b">
                       <tr>
-                        <th className="px-4 py-2 font-medium text-text-muted">Option</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Type</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Default</th>
-                        <th className="px-4 py-2 font-medium text-text-muted">Description</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Option</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Type</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Default</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Description</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="px-4 py-2 font-mono text-accent-text">maxRecords?</td>
-                        <td className="px-4 py-2 font-mono text-text-muted">number</td>
-                        <td className="px-4 py-2 text-text-muted">1000</td>
-                        <td className="px-4 py-2 text-text-muted">
+                        <td className="text-accent-text px-4 py-2 font-mono">maxRecords?</td>
+                        <td className="text-text-muted px-4 py-2 font-mono">number</td>
+                        <td className="text-text-muted px-4 py-2">1000</td>
+                        <td className="text-text-muted px-4 py-2">
                           Maximum number of records to retain.{" "}
                           <code className="text-text-primary">0</code> disables buffering entirely,
                           and <code className="text-text-primary">Infinity</code> retains every
@@ -621,7 +622,7 @@ export const DocsPage = () => (
                     </tbody>
                   </table>
                 </div>
-                <p className="mt-4 text-sm text-text-muted">
+                <p className="text-text-muted mt-4 text-sm">
                   The returned <code className="text-text-primary">LogStore</code> exposes{" "}
                   <code className="text-text-primary">addRecord</code>,{" "}
                   <code className="text-text-primary">clear</code>,{" "}
@@ -638,9 +639,9 @@ export const DocsPage = () => (
             </div>
 
             {/* Compatibility */}
-            <div className="mt-8 rounded-lg border border-border-secondary bg-card-bg p-5">
-              <h3 className="mb-2 font-semibold text-sm text-text-primary">Compatibility</h3>
-              <p className="text-sm text-text-muted leading-relaxed">
+            <div className="border-border-secondary bg-card-bg mt-8 rounded-lg border p-5">
+              <h3 className="text-text-primary mb-2 text-sm font-semibold">Compatibility</h3>
+              <p className="text-text-muted text-sm leading-relaxed">
                 Requires <code className="text-text-primary">@logtape/logtape</code>{" "}
                 <code className="text-text-primary">^2.0.0</code> and React 18 or 19.{" "}
                 <code className="text-text-primary">@tanstack/react-devtools</code>{" "}

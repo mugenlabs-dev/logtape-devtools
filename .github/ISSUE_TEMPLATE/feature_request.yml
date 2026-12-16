@@ -1,6 +1,6 @@
 name: Feature request
 description: Suggest a change to the sink, the store or the panel.
-labels: [enhancement]
+labels: [ enhancement ]
 body:
   - type: textarea
     id: problem

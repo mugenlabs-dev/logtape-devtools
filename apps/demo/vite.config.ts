@@ -23,8 +23,8 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) =>
           path.startsWith("/ingest/static")
-            ? path.replace(/^\/ingest\/static/, "/static")
-            : path.replace(/^\/ingest/, ""),
+            ? path.replace(/^\/ingest\/static/u, "/static")
+            : path.replace(/^\/ingest/u, ""),
         router: (req) =>
           req.url?.includes("/ingest/static")
             ? "https://eu-assets.i.posthog.com"

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { type ComponentProps, useEffect, useState } from "react";
+import type { ComponentProps } from "react";
+import { useEffect, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import type { DevtoolsLogRecord } from "../../types";
 import { allLevelRecords, makeRecord } from "../__stories__/fixtures";

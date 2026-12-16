@@ -1,5 +1,6 @@
 import type { TanStackDevtoolsReactPlugin } from "@tanstack/react-devtools";
-import { defaultLogStore, type LogStore } from "../store";
+import type { LogStore } from "../store";
+import { defaultLogStore } from "../store";
 import { LogTapeDevtoolsPlugin } from "./logtape-devtools-plugin";
 
 export interface LogTapeDevtoolsPluginOptions {
