@@ -35,27 +35,34 @@ const SITE_PAGES = [
   "./about",
   "./contact",
   "./privacy",
+  // The deployed site answers an unknown address with the static 404.html,
+  // the dev server with the app's own not-found page. Both are checked.
   "./no-such-page",
+  "./404.html",
 ];
 
 // The site has a light and a dark theme, and a colour that passes in one can fail in the other.
 for (const theme of ["dark", "light"] as const) {
-  test(`every page of the site passes axe in the ${theme} theme`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.addInitScript((value) => {
-      localStorage.setItem("logtape-devtools:theme", value);
-    }, theme);
+  test.describe(`Site accessibility in the ${theme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.addInitScript((value) => {
+        localStorage.setItem("logtape-devtools:theme", value);
+      }, theme);
+    });
 
     for (const path of SITE_PAGES) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      if (path === "./") {
-        // The code blocks are highlighted after the page renders.
-        await expect(page.locator("pre.shiki").first()).toBeAttached();
-      }
-      await page.evaluate(axe.source);
+      test(`${path} passes axe`, async ({ page }) => {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        if (path === "./") {
+          // The code blocks are highlighted after the page renders.
+          await expect(page.locator("pre.shiki").first()).toBeAttached();
+        }
+        await page.evaluate(axe.source);
 
-      expect(await axeFailures(page.locator("#root")), path).toStrictEqual([]);
+        expect(await axeFailures(page.locator("body"))).toStrictEqual([]);
+      });
     }
   });
 }
@@ -66,6 +73,9 @@ test.describe("Accessibility", () => {
   test("the open panel passes axe with logs, an open row, filters and no controls", async ({
     page,
   }) => {
+    // A toggle fades between its on and off colours. Mid-fade it has neither, and axe
+    // would measure that. The panel turns its transitions off under reduced motion.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("./playground");
     await waitForPlaygroundReady(page);
     await openDevToolsPanel(page);
