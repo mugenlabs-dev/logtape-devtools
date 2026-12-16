@@ -10,6 +10,21 @@ export const SITE_CHANGES: SiteChange[] = [
     items: [
       {
         tag: "Playground",
+        text: "The playground runs the panel inside TanStack DevTools 0.10, the current version, with its new header and plugin tabs.",
+      },
+      {
+        tag: "Docs",
+        text: "The compatibility notes list `@tanstack/react-devtools` 0.10 next to 0.9.",
+      },
+    ],
+    prs: [48],
+    title: "TanStack DevTools 0.10 in the playground",
+  },
+  {
+    date: "2026-12-16",
+    items: [
+      {
+        tag: "Playground",
         text: "The category filter of the panel in the playground is a button that opens a list with its own search field. While the list is open, the rest of the page stays available to a screen reader.",
       },
       {

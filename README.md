@@ -262,7 +262,7 @@ The shared `LogStore` instance (created with the default `maxRecords: 1000`) use
 | `@logtape/logtape` | `^2.0.0` | **Optional** — only types are imported; you need it to configure LogTape anyway |
 | `react` | `^18.0.0 \|\| ^19.0.0` | Required for the panel |
 | `react-dom` | `^18.0.0 \|\| ^19.0.0` | Required for the panel |
-| `@tanstack/react-devtools` | `^0.9.0` | **Optional** — only needed to host the panel. Bound to 0.9.x because 0.10 changed how props are passed into plugins |
+| `@tanstack/react-devtools` | `^0.9.0 \|\| ^0.10.0` | **Optional** — only needed to host the panel |
 
 Node `>=20.0.0`. The package is published as ESM. Node 20.19+ and 22.12+ can also `require()` it, and tools that do not set the `import` condition resolve it through `default`. `@tanstack/react-devtools` being optional means you can depend on this package purely for the sink (via `@mugenlabs/logtape-devtools/sink`) without installing the DevTools shell.
 
@@ -279,7 +279,7 @@ The [changelog](https://logtape-devtools.mugenlabs.dev/changelog) lists every ch
 - `caller` is no longer captured in production browser builds (0.4.3). Set `forceStackTrace: true` if you rely on it there.
 - Message values and properties are copied when they are logged, within size limits (0.4.4). Anything past a limit shows as a `[Truncated: …]` marker, and `toJSON` runs when the value is logged.
 - The package root is marked `"use client"` (0.4.5). Server code should import from `@mugenlabs/logtape-devtools/sink`.
-- The optional peers have upper bounds: `@logtape/logtape` `^2.0.0` and `@tanstack/react-devtools` `^0.9.0` (0.4.1).
+- The optional peers have upper bounds: `@logtape/logtape` `^2.0.0` and `@tanstack/react-devtools` `^0.9.0` (0.4.1). DevTools 0.10 is accepted as well from 0.4.10.
 - `createDevtoolsSink` returns a `DevtoolsSink` (`Sink & Disposable`), and a disposed sink stops writing to its store (0.4.0).
 
 ### 0.3

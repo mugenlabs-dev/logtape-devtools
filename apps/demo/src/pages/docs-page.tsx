@@ -645,11 +645,10 @@ export const DocsPage = () => (
                 Requires <code className="text-text-primary">@logtape/logtape</code>{" "}
                 <code className="text-text-primary">^2.0.0</code> and React 18 or 19.{" "}
                 <code className="text-text-primary">@tanstack/react-devtools</code>{" "}
-                <code className="text-text-primary">^0.9.0</code> is an optional peer dependency —
-                you only need it to host the panel, so you can depend on this package purely for the
-                sink via the <code className="text-text-primary">/sink</code> subpath. Node 20 or
-                newer. The TanStack peer is capped at 0.9.x because 0.10 changed how props are
-                passed into plugins.
+                <code className="text-text-primary">^0.9.0 || ^0.10.0</code> is an optional peer
+                dependency — you only need it to host the panel, so you can depend on this package
+                purely for the sink via the <code className="text-text-primary">/sink</code>{" "}
+                subpath. Node 20 or newer.
               </p>
             </div>
           </section>
