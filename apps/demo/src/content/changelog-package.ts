@@ -11,6 +11,25 @@ const release = (version: string) =>
  */
 export const PACKAGE_RELEASES: PackageRelease[] = [
   {
+    added: [],
+    breaking: [],
+    bump: "patch",
+    changed: [
+      'The category filter is a button that opens a list with its own search field. The button says "All categories" or how many are chosen, and the chosen ones sit under it as chips.',
+    ],
+    date: "2026-12-16",
+    fixed: [
+      "While the category list is open, the rest of the page is no longer hidden from screen readers.",
+      "In the category list, the option the arrow keys or the pointer are on has a background. It had none, so the keyboard gave no sign of which option Enter would pick.",
+      "The placeholder of the search fields has 4.5:1 against the panel. The browser's own grey was under it.",
+    ],
+    headline:
+      "The category filter opens from a button, and its list no longer hides the page from screen readers.",
+    prs: [45],
+    url: release("0.4.9"),
+    version: "0.4.9",
+  },
+  {
     added: [
       "The README has an Upgrading section, listing the changes since 0.3 that can need action when you update.",
       "An open row names its detail with `aria-controls`.",
@@ -187,7 +206,7 @@ export const PACKAGE_RELEASES: PackageRelease[] = [
     fixed: [
       "The panel keeps following new logs once the store has reached `maxRecords`. It used to stop scrolling when the buffer filled up.",
       "No render crash when the list shrinks after Clear or a narrower filter, and auto-follow comes back after Clear if you had scrolled up.",
-      "`maxRecords` is normalised to a non-negative integer. A fractional value no longer turns the limit off, and `NaN` or a negative value no longer drops every record.",
+      "`maxRecords` is normalised to a non-negative integer. A fractional value no longer turns the limit off. `NaN` or a negative value keeps no records, like `0`, and no longer leaves the store stuck: `setMaxSize()` with a valid number works afterwards.",
       "Error objects, Maps, Sets, BigInts, symbols and functions are readable in the Data pane instead of `{}` or `[object Object]`. Shared references that are not circular are no longer marked `[Circular]`.",
       'A record with a log level this version does not know is shown with the "info" colours and the raw level as its label, instead of crashing the panel.',
       "Keyboard focus is visible on toolbar controls and inputs, the search and category inputs have accessible names, and level toggles report `aria-pressed` only for the levels you selected.",

@@ -50,7 +50,7 @@ All of these run from the repo root:
 | `pnpm storybook` | Storybook dev server on port 6006 |
 | `pnpm changeset` | Adds a changeset for your change |
 
-`pnpm test:e2e` starts the demo itself via Playwright's `webServer` (reusing an existing server if port 3001 is already taken). To point it at an already-running instance or a preview deployment, set `BASE_URL`, e.g. `BASE_URL=http://localhost:3011 pnpm test:e2e`.
+`pnpm test:e2e` starts the demo itself via Playwright's `webServer` (reusing an existing server if port 3001 is already taken). The site's pages are prerendered, so a button or a scroll listener does nothing until React has hydrated: a test that acts on one right after `goto` retries the action with `expect(async () => { … }).toPass()`. To point it at an already-running instance or a preview deployment, set `BASE_URL`, e.g. `BASE_URL=http://localhost:3011 pnpm test:e2e`.
 
 ## Before opening a PR
 
@@ -85,9 +85,9 @@ The site's [changelog](https://logtape-devtools.mugenlabs.dev/changelog) is kept
 
 The panel is held to WCAG 2 AA by tests, so a change that breaks it fails CI:
 
-- **Every story** ends with an [axe](https://github.com/dequelabs/axe-core) check (`packages/core/.storybook/accessibility.ts`), run by `pnpm test-storybook`. It checks what the story shows, then checks contrast again with the pointer on each control in turn, because a hover changes colours. There is nothing to add to a story for this, and no way to switch it off for one.
+- **Every story** ends with an [axe](https://github.com/dequelabs/axe-core) check (`packages/core/.storybook/accessibility.ts`), run by `pnpm test-storybook`. It checks what the story shows, and any popup the story leaves open (a popup is drawn at the end of the page, outside the story), then checks contrast again with the pointer on each control of the story in turn, because a hover changes colours. There is nothing to add to a story for this, and no way to switch it off for one.
 - **Every text colour** in `packages/core/src/plugin/theme.ts` is checked against each surface it is drawn on, at 4.5:1 (`theme.test.ts`). A new colour, or an existing one on a new surface, needs a line there. So does a shape that marks a control out without text, such as a field's outline, at 3:1: axe has no rule for those.
-- **The panel in the demo** is checked with axe with logs, an open row, filters on and the controls hidden (`e2e/accessibility.test.ts`).
+- **The panel in the demo** is checked with axe with logs, an open row, filters on, the category list open and the controls hidden (`e2e/accessibility.test.ts`). The same file drives the panel with real key presses: a story's Tab is simulated and does not behave like a browser's around a popup.
 - **Every page of the site** is checked with axe in the light and the dark theme, in the same file. A new page needs a line in its `SITE_PAGES`.
 
 The story check only sees the states that stories show. A new state of the panel (a new control, notice, badge or mode) needs a story that ends in that state. Do not lower the opacity of text to show that something is off or unused, and do not change a control's colours with a CSS `filter` on hover: both take text under 4.5:1, and axe cannot see a filter. Say it in words, and change a border or a surface the theme test covers.

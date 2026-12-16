@@ -9,6 +9,25 @@ export const SITE_CHANGES: SiteChange[] = [
     date: "2026-12-16",
     items: [
       {
+        tag: "Playground",
+        text: "The category filter of the panel in the playground is a button that opens a list with its own search field. While the list is open, the rest of the page stays available to a screen reader.",
+      },
+      {
+        tag: "Playground",
+        text: "In a narrow panel a row keeps its category and its message, and the keyboard focus stays in the list while new logs arrive.",
+      },
+      {
+        tag: "Docs",
+        text: "The Developers page links the changelog and `/llms-full.txt`.",
+      },
+    ],
+    prs: [37, 45],
+    title: "Category list in the playground",
+  },
+  {
+    date: "2026-12-16",
+    items: [
+      {
         tag: "Performance",
         text: "Every page but the playground is built to HTML ahead of time, so its content shows before the JavaScript loads, and without it.",
       },

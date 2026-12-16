@@ -34,7 +34,7 @@ const FEATURES: {
   {
     demo: CategorySearchDemo,
     description:
-      "Filter by category prefix and search across log messages. Find the needle in the haystack.",
+      "Pick one or more categories from a list, and search across categories and messages. Find the needle in the haystack.",
     icon: SearchIcon,
     title: "Category Search",
   },

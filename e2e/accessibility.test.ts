@@ -112,7 +112,7 @@ test.describe("Accessibility", () => {
     expect(await axeFailures(panel)).toStrictEqual([]);
   });
 
-  test("Tab moves through the panel and past the category field", async ({ page }) => {
+  test("Tab moves through the panel and past the category button", async ({ page }) => {
     await page.goto("./playground");
     await waitForPlaygroundReady(page);
     await openDevToolsPanel(page);
