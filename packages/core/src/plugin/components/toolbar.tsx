@@ -118,7 +118,9 @@ const LevelToggle = ({
         minWidth: MIN_TARGET,
         padding: "3px 0",
         textAlign: "center" as const,
-        transition: "background 0.15s, border-color 0.15s, color 0.15s",
+        // Only the border fades. Fading the fill and the text passes through colours
+        // under 4.5:1 on the way (a lit warning chip goes brown on brown).
+        transition: "border-color 0.15s",
       }}
       title={`Filter ${level} logs`}
       type="button"
