@@ -21,7 +21,8 @@ const meta: Meta<typeof Toolbar> = {
   component: Toolbar,
   decorators: [
     (Story) => (
-      <div style={{ background: theme.colors.background, width: "200px" }}>
+      // Stands in for the panel's root, which the panel's stylesheet is scoped to.
+      <div data-lt-root="" style={{ background: theme.colors.background, width: "200px" }}>
         <Story />
       </div>
     ),
@@ -232,7 +233,7 @@ export const KeyboardFocusIsVisible: Story = {
       await expect(getComputedStyle(search).outlineStyle).toBe("solid");
     });
     await step("So does the category button, reached with the keyboard", async () => {
-      await userEvent.tab({ shift: true });
+      await userEvent.tab();
       const category = canvas.getByTestId("category-trigger");
       await expect(category).toHaveFocus();
       await expect(getComputedStyle(category).outlineStyle).toBe("solid");
@@ -248,10 +249,47 @@ export const KeyboardFocusIsVisible: Story = {
 
 export const TabMovesPastTheCategoryField: Story = {
   play: async ({ canvas, userEvent, step }) => {
-    await step("Tab goes from the category button to the search field", async () => {
-      canvas.getByTestId("category-trigger").focus();
+    const category = canvas.getByTestId("category-trigger");
+    await step("Tab goes from the search field to the category button", async () => {
+      canvas.getByTestId("search-input").focus();
       await userEvent.tab();
+      await expect(category).toHaveFocus();
+    });
+    await step("And on past it, the last control in the toolbar", async () => {
+      await userEvent.tab();
+      await expect(category).not.toHaveFocus();
+      await expect(canvas.getByTestId("toolbar").contains(document.activeElement)).toBe(false);
+    });
+    await step("Shift+Tab comes back through it to the search field", async () => {
+      category.focus();
+      await userEvent.tab({ shift: true });
       await expect(canvas.getByTestId("search-input")).toHaveFocus();
+    });
+  },
+};
+
+/** The height TanStack DevTools 0.10 gives a plugin's panel when the shell is at its default size. */
+const SHELL_PANEL_HEIGHT = "272px";
+
+export const FitsTheDevtoolsShell: Story = {
+  args: { categoryFilter: ["app.auth"], filteredCount: 2, levelFilter: new Set(["error"]) },
+  decorators: [
+    (Story) => (
+      <div style={{ height: SHELL_PANEL_HEIGHT }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, step }) => {
+    await step("Every control is in view without scrolling, with filters set", async () => {
+      const toolbar = canvas.getByTestId("toolbar");
+      await expect(toolbar.clientHeight).toBe(Number.parseInt(SHELL_PANEL_HEIGHT, 10));
+      await expect(toolbar.scrollHeight).toBeLessThanOrEqual(toolbar.clientHeight);
+    });
+    await step("The picked category is listed last, under the search field", async () => {
+      const search = canvas.getByTestId("search-input").getBoundingClientRect();
+      const chip = canvas.getByRole("button", { name: "Remove app.auth" }).getBoundingClientRect();
+      await expect(chip.top).toBeGreaterThan(search.bottom);
     });
   },
 };

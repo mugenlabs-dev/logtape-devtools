@@ -10,6 +10,17 @@ export const SITE_CHANGES: SiteChange[] = [
     items: [
       {
         tag: "Playground",
+        text: "The panel's sidebar fits the DevTools shell at its default height: the level toggles are in one row, and Search is above Category, so the categories you pick are listed at the bottom.",
+      },
+    ],
+    prs: [50],
+    title: "A sidebar that fits the panel",
+  },
+  {
+    date: "2026-12-16",
+    items: [
+      {
+        tag: "Playground",
         text: "The playground runs the panel inside TanStack DevTools 0.10, the current version, with its new header and plugin tabs.",
       },
       {

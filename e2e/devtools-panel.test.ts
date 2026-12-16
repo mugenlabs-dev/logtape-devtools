@@ -23,6 +23,28 @@ test.describe("DevTools Panel", () => {
     );
   });
 
+  test("the sidebar fits the shell at its default height, with a category picked", async ({
+    page,
+  }) => {
+    await openDevToolsPanel(page);
+    await emitAllLevels(page);
+    await waitForLogCount(page, 7);
+    const panel = page.getByTestId("logtape-devtools-panel");
+    await panel.getByTestId("category-trigger").click();
+    await page.getByRole("listbox").getByRole("option").first().click();
+    await page.keyboard.press("Escape");
+    await expect(panel.getByRole("button", { name: /^Remove /u })).toBeVisible();
+
+    // Nothing to scroll: every control is in view.
+    const toolbar = panel.getByTestId("toolbar");
+    const { clientHeight, scrollHeight } = await toolbar.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+    }));
+    expect(clientHeight).toBeGreaterThan(0);
+    expect(scrollHeight).toBeLessThanOrEqual(clientHeight);
+  });
+
   test("shows log list after opening", async ({ page }) => {
     await openDevToolsPanel(page);
     // The log list or empty state should exist in the DOM
