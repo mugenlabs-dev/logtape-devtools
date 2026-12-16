@@ -12,6 +12,12 @@
       "correctness": {
         "noUndeclaredVariables": "off"
       },
+      "nursery": {
+        // With security/noGlobalEval (from ultracite): first-party code cannot
+        // introduce `eval` or `new Function` / `Function(...)`, which the site's
+        // Content-Security-Policy blocks.
+        "noImpliedEval": "error"
+      },
       "suspicious": {
         "noDoubleEquals": "off",
         // `x != null` is the project idiom for null-or-undefined checks

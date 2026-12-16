@@ -266,6 +266,8 @@ The shared `LogStore` instance (created with the default `maxRecords: 1000`) use
 
 Node `>=20.0.0`. The package is published as ESM. Node 20.19+ and 22.12+ can also `require()` it, and tools that do not set the `import` condition resolve it through `default`. `@tanstack/react-devtools` being optional means you can depend on this package purely for the sink (via `@mugenlabs/logtape-devtools/sink`) without installing the DevTools shell.
 
+The [changelog](https://logtape-devtools.mugenlabs.dev/changelog) lists every release.
+
 ## Demo
 
 See the live demo and full documentation at [logtape-devtools.mugenlabs.dev](https://logtape-devtools.mugenlabs.dev/).
