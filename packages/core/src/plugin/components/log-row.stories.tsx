@@ -33,6 +33,9 @@ export const Collapsed: Story = {
       await expect(canvas.getByText("app.auth")).toBeInTheDocument();
       await expect(canvas.getByText("User john_doe logged in")).toBeInTheDocument();
     });
+    await step("A closed row names no detail, because there is none", async () => {
+      await expect(canvas.getByTestId("log-row")).not.toHaveAttribute("aria-controls");
+    });
   },
 };
 
@@ -46,6 +49,11 @@ export const Expanded: Story = {
       await expect(canvas.getByText("info")).toBeInTheDocument();
       // Message appears in both the row and the detail, use getAllByText
       await expect(canvas.getAllByText("User john_doe logged in").length).toBeGreaterThan(0);
+    });
+    await step("The open row names the detail it controls", async () => {
+      const detail = canvas.getByTestId("log-detail");
+      await expect(detail.id).not.toBe("");
+      await expect(canvas.getByTestId("log-row")).toHaveAttribute("aria-controls", detail.id);
     });
   },
 };

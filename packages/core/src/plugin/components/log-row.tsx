@@ -1,4 +1,4 @@
-import { memo, useCallback } from "react";
+import { memo, useCallback, useId } from "react";
 import type { DevtoolsLogRecord } from "../../types";
 import { categoryLabel, formatTime } from "../format";
 import { ChevronRightIcon } from "../icons";
@@ -19,6 +19,7 @@ const rowStyle = {
   cursor: "pointer",
   display: "flex",
   gap: theme.spacing.lg,
+  overflow: "hidden",
   padding: `${theme.spacing.md} ${theme.spacing.xl}`,
   textAlign: "left",
   transition: "background 0.1s",
@@ -32,12 +33,15 @@ const timestampStyle = {
   fontSize: theme.fontSize.md,
 } as const;
 
+// In a narrow panel the caller gives way first, then the category. The message
+// has no width of its own to lose, and keeps a floor.
 const categoryStyle = {
   color: theme.colors.accent,
-  flexShrink: 0,
+  flexShrink: 1,
   fontFamily: theme.fontFamily.mono,
   fontSize: theme.fontSize.md,
   maxWidth: "180px",
+  minWidth: "3ch",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -45,8 +49,9 @@ const categoryStyle = {
 
 const messageStyle = {
   color: theme.colors.textPrimary,
-  flex: 1,
+  flex: "1 1 0",
   fontSize: theme.fontSize.base,
+  minWidth: "12ch",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -54,10 +59,12 @@ const messageStyle = {
 
 const callerStyle = {
   color: theme.colors.textDimmed,
-  flexShrink: 0,
+  // Far above the category's 1, so the caller takes nearly all of the squeeze.
+  flexShrink: 1000,
   fontFamily: theme.fontFamily.mono,
   fontSize: theme.fontSize.sm,
   maxWidth: "200px",
+  minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -72,6 +79,7 @@ const chevronStyle = {
 
 const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
   const levelColors = getLevelColors(record.level);
+  const detailId = useId();
 
   const handleClick = useCallback(() => {
     onToggle(expanded ? null : record.id);
@@ -80,6 +88,8 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
   return (
     <div>
       <button
+        // The detail only exists while the row is open, so only then is there an id to name.
+        aria-controls={expanded ? detailId : undefined}
         aria-expanded={expanded}
         data-lt-interactive=""
         data-lt-row=""
@@ -89,7 +99,9 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
         type="button"
       >
         {/* Timestamp */}
-        <span style={timestampStyle}>{formatTime(record.timestamp)}</span>
+        <span data-lt-time="" data-testid="log-row-time" style={timestampStyle}>
+          {formatTime(record.timestamp)}
+        </span>
 
         {/* Level badge */}
         <LevelBadge level={record.level} />
@@ -105,7 +117,11 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
         </span>
 
         {/* Caller (right-aligned) */}
-        {record.caller ? <span style={callerStyle}>{record.caller}</span> : null}
+        {record.caller ? (
+          <span data-lt-caller="" data-testid="log-row-caller" style={callerStyle}>
+            {record.caller}
+          </span>
+        ) : null}
 
         {/* Expand indicator */}
         <span style={{ ...chevronStyle, transform: expanded ? "rotate(90deg)" : "rotate(0deg)" }}>
@@ -113,7 +129,7 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
         </span>
       </button>
 
-      {expanded ? <LogDetail record={record} /> : null}
+      {expanded ? <LogDetail id={detailId} record={record} /> : null}
     </div>
   );
 };

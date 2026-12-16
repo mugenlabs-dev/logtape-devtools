@@ -45,6 +45,13 @@ export const LogList = ({
 }: LogListProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
+  /** The row that holds the focus, while one does. */
+  const focusedRowRef = useRef<HTMLElement | null>(null);
+  /**
+   * Set while that focus came from the keyboard: following new logs would move
+   * the row the user is on. Keeps where the list was, to pick up from there.
+   */
+  const holdRef = useRef<{ following: boolean; scrollTop: number } | null>(null);
 
   const virtualizer = useVirtualizer({
     count: records.length,
@@ -64,16 +71,90 @@ export const LogList = ({
     if (lastRecordId === undefined || !(autoScroll && isAtBottomRef.current)) {
       return;
     }
+    // New logs wait below until the focus leaves the list.
+    if (holdRef.current !== null) {
+      return;
+    }
     virtualizer.scrollToIndex(recordCount - 1, { align: "end" });
   }, [autoScroll, lastRecordId, recordCount, virtualizer]);
+
+  const releaseHold = useCallback(() => {
+    const el = containerRef.current;
+    const hold = holdRef.current;
+    holdRef.current = null;
+    // Catch up, unless the user scrolled away from the newest logs meanwhile.
+    if (
+      el &&
+      hold?.following &&
+      autoScroll &&
+      recordCount > 0 &&
+      el.scrollTop >= hold.scrollTop - STICK_THRESHOLD
+    ) {
+      isAtBottomRef.current = true;
+      virtualizer.scrollToIndex(recordCount - 1, { align: "end" });
+    }
+  }, [autoScroll, recordCount, virtualizer]);
+
+  // Works out what happened to the focus once it is no longer in the list. The
+  // user moved it away, or the focused row went away: its record was evicted or
+  // filtered out, or it was scrolled out of the rendered window. In that case
+  // the browser drops the focus to the page, so hand it to a row that is there.
+  const settleFocus = useCallback(() => {
+    const el = containerRef.current;
+    const row = focusedRowRef.current;
+    if (!(el && row) || el.contains(document.activeElement)) {
+      return;
+    }
+    focusedRowRef.current = null;
+    if (!row.isConnected && document.activeElement === document.body) {
+      el.querySelector<HTMLElement>("[data-lt-row]")?.focus({ preventScroll: true });
+      return;
+    }
+    releaseHold();
+  }, [releaseHold]);
+
+  // Not every browser sends a focus event when the focused element is removed.
+  useEffect(settleFocus);
 
   // The scroll container unmounts while the list is empty; treat the next
   // batch of logs as a fresh start instead of keeping a stale "scrolled up".
   useEffect(() => {
     if (recordCount === 0) {
       isAtBottomRef.current = true;
+      focusedRowRef.current = null;
+      holdRef.current = null;
     }
   }, [recordCount]);
+
+  // Native listeners: React's onFocus and onBlur would make the scroll container
+  // look like a control, and it is not one. The container is only there with rows.
+  const hasRows = recordCount > 0;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!(hasRows && el)) {
+      return;
+    }
+    const handleFocusIn = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLElement)) {
+        return;
+      }
+      focusedRowRef.current = event.target;
+      if (event.target.matches(":focus-visible")) {
+        holdRef.current ??= { following: isAtBottomRef.current, scrollTop: el.scrollTop };
+      } else {
+        releaseHold();
+      }
+    };
+    // Removing a focused row sends this too, in some browsers, while the row is
+    // still in the document. Look again once the change is done.
+    const handleFocusOut = () => queueMicrotask(settleFocus);
+    el.addEventListener("focusin", handleFocusIn);
+    el.addEventListener("focusout", handleFocusOut);
+    return () => {
+      el.removeEventListener("focusin", handleFocusIn);
+      el.removeEventListener("focusout", handleFocusOut);
+    };
+  }, [hasRows, releaseHold, settleFocus]);
 
   const handleScroll = useCallback(() => {
     const el = containerRef.current;
@@ -94,7 +175,13 @@ export const LogList = ({
   const virtualItems = virtualizer.getVirtualItems();
 
   return (
-    <div data-testid="log-list" onScroll={handleScroll} ref={containerRef} style={containerStyle}>
+    <div
+      data-lt-list=""
+      data-testid="log-list"
+      onScroll={handleScroll}
+      ref={containerRef}
+      style={containerStyle}
+    >
       {/* Spacer sized to the full list, with only the visible window rendered */}
       <div
         style={{
