@@ -25,6 +25,9 @@
   --accent: light-dark(#4f46e5, #6366f1);
   --accent-light: light-dark(#6366f1, #818cf8);
   --accent-green: light-dark(#16a34a, #4ade80);
+  /* Accent and green as text: 4.5:1 on every page surface in both themes. */
+  --accent-text: light-dark(#4f46e5, #818cf8);
+  --accent-green-text: light-dark(#166534, #4ade80);
 
   --bg-primary: light-dark(#f8f8f8, #0a0a0a);
   --bg-secondary: light-dark(#fff, #111);
@@ -78,6 +81,8 @@ html[data-theme="dark"] {
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --color-accent-green: var(--accent-green);
+  --color-accent-text: var(--accent-text);
+  --color-accent-green-text: var(--accent-green-text);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,11 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen } from "lucide-react";
+import { BookOpen, History } from "lucide-react";
 import { useCallback, useRef } from "react";
-import { SITE_URL } from "./content/site";
+import { GITHUB_REPO_URL, SITE_URL } from "./content/site";
 import { GradualBlur } from "./gradual-blur";
 import { type AnimatedIconHandle, GithubIcon, PlayIcon } from "./icons";
 import { PackageName } from "./package-name";
-import { ThemeToggle } from "./theme-toggle";
+import { HEADER_ICON_BUTTON, ThemeToggle } from "./theme-toggle";
 
 const NavLink = ({
   to,
@@ -17,11 +17,14 @@ const NavLink = ({
   children: React.ReactNode;
 }) => {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = pathname === to || (to === "/" && pathname === "/docs");
+  const isActive =
+    pathname === to ||
+    (to === "/" && pathname === "/docs") ||
+    (to !== "/" && pathname.startsWith(`${to}/`));
 
   return (
     <Link
-      className={`lt-nav-link lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 font-medium text-sm ${
+      className={`lt-nav-link lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 font-medium text-sm max-sm:px-2 ${
         isActive ? "bg-accent/15 text-accent-light" : "text-text-muted"
       }`}
       to={to}
@@ -39,15 +42,16 @@ const GithubLink = () => {
 
   return (
     <a
-      className="lt-nav-link--muted lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 text-sm text-text-muted"
-      href="https://github.com/mugenlabs-dev/logtape-devtools"
+      aria-label="GitHub repository"
+      className={HEADER_ICON_BUTTON}
+      href={GITHUB_REPO_URL}
       onMouseEnter={start}
       onMouseLeave={stop}
       rel="noopener noreferrer"
       target="_blank"
+      title="GitHub"
     >
-      <GithubIcon className="lt-icon-cap" ref={iconRef} size={14} />
-      <span className="hidden sm:inline">GitHub</span>
+      <GithubIcon aria-hidden className="lt-icon-cap" ref={iconRef} size={15} />
     </a>
   );
 };
@@ -78,7 +82,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                 src="/logo-192.png"
                 width={28}
               />
-              <span>LogTape DevTools</span>
+              {/* Three links and two buttons leave no room for the name on a narrow phone. */}
+              <span className="max-[27rem]:sr-only">LogTape DevTools</span>
             </Link>
             <nav className="lt-icon-nav shrink-0">
               <NavLink icon={BookOpen} to="/">
@@ -86,6 +91,9 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               </NavLink>
               <NavLink icon={PlayIcon} to="/playground">
                 Playground
+              </NavLink>
+              <NavLink icon={History} to="/changelog">
+                Changelog
               </NavLink>
               <GithubLink />
               <ThemeToggle />
@@ -114,6 +122,9 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <Link className={footerLinkClass} to="/docs">
                 Docs
               </Link>
+              <Link className={footerLinkClass} to="/changelog">
+                Changelog
+              </Link>
               <Link className={footerLinkClass} to="/developers">
                 Developers
               </Link>
@@ -131,7 +142,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               </a>
               <a
                 className={footerLinkClass}
-                href="https://github.com/mugenlabs-dev/logtape-devtools"
+                href={GITHUB_REPO_URL}
                 rel="noopener noreferrer"
                 target="_blank"
               >

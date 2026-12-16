@@ -113,6 +113,14 @@
       "dest": "/index.html"
     },
     {
+      "src": "^/changelog/?$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/changelog/website/?$",
+      "dest": "/index.html"
+    },
+    {
       "src": "^/developers/?$",
       "dest": "/index.html"
     },
