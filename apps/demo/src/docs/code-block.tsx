@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BundledLanguage, BundledTheme, HighlighterGeneric } from "shiki/bundle/web";
-import { type AnimatedIconHandle, CheckIcon, CopyIcon } from "../icons";
+import type { AnimatedIconHandle } from "../icons";
+import { CheckIcon, CopyIcon } from "../icons";
 
 // ---------------------------------------------------------------------------
 // Shiki highlighter (loaded once, cached)

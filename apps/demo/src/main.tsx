@@ -21,7 +21,7 @@ declare module "@tanstack/react-router" {
 }
 
 // biome-ignore lint/style/noNonNullAssertion: root element always exists
-createRoot(document.getElementById("root")!).render(
+createRoot(document.querySelector("#root")!).render(
   <ThemeProvider>
     <RouterProvider router={router} />
   </ThemeProvider>

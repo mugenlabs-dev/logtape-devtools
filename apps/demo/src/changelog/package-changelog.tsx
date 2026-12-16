@@ -43,20 +43,20 @@ const Release = ({ latest, release }: { latest: boolean; release: PackageRelease
   return (
     <Entry date={release.date} id={`v${release.version}`}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <h2 className="m-0 font-bold font-mono text-2xl text-text-primary tracking-tight">
+        <h2 className="text-text-primary m-0 font-mono text-2xl font-bold tracking-tight">
           {release.version}
         </h2>
         <Badge variant={release.bump === "patch" ? "muted" : "default"}>{release.bump}</Badge>
         {latest ? <Badge variant="green">latest</Badge> : null}
       </div>
-      <p className="mt-2.5 mb-0 text-[15px] text-text-secondary leading-relaxed">
+      <p className="text-text-secondary mt-2.5 mb-0 text-[15px] leading-relaxed">
         <InlineText text={release.headline} />
       </p>
 
       {groups.map((group) => (
         <section className="mt-6" hidden={isHidden(group.offset)} key={group.key}>
           <h3
-            className={`m-0 font-semibold text-[11px] uppercase tracking-[0.06em] ${group.key === "breaking" ? "text-accent-text" : "text-text-dimmed"}`}
+            className={`m-0 text-[11px] font-semibold tracking-[0.06em] uppercase ${group.key === "breaking" ? "text-accent-text" : "text-text-dimmed"}`}
           >
             {group.label}
           </h3>
@@ -73,7 +73,7 @@ const Release = ({ latest, release }: { latest: boolean; release: PackageRelease
       {collapsible ? (
         <button
           aria-expanded={expanded}
-          className="lt-control lt-control--ghost mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border-secondary bg-transparent px-2.5 py-1.5 font-medium text-[13px] text-text-muted"
+          className="lt-control lt-control--ghost border-border-secondary text-text-muted mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-md border bg-transparent px-2.5 py-1.5 text-[13px] font-medium"
           onClick={() => setExpanded((value) => !value)}
           type="button"
         >
@@ -86,7 +86,7 @@ const Release = ({ latest, release }: { latest: boolean; release: PackageRelease
         </button>
       ) : null}
 
-      <p className="mt-5 mb-0 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[12px] text-text-dimmed">
+      <p className="text-text-dimmed mt-5 mb-0 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[12px]">
         {release.prs.map((pr) => (
           <a
             className={refLink}

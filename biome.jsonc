@@ -7,10 +7,19 @@
   "formatter": {
     "lineWidth": 100
   },
+  "markdown": {
+    // Changesets writes the changelog, and Markdown-only changes skip lint in CI,
+    // so a Markdown file that Biome would reformat fails the next code change.
+    "formatter": {
+      "enabled": false
+    }
+  },
   "linter": {
     "rules": {
       "correctness": {
-        "noUndeclaredVariables": "off"
+        "noUndeclaredVariables": "off",
+        // Build and test tools are installed once, at the workspace root
+        "noUndeclaredDependencies": "off"
       },
       "nursery": {
         // With security/noGlobalEval (from ultracite): first-party code cannot
@@ -19,6 +28,8 @@
         "noImpliedEval": "error"
       },
       "suspicious": {
+        // The demo site uses newer CSS on purpose (light-dark(), view transitions)
+        "useBaseline": "off",
         "noDoubleEquals": "off",
         // `x != null` is the project idiom for null-or-undefined checks
         "noEqualsToNull": "off",

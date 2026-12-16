@@ -636,8 +636,8 @@ details.lt-accordion[open]::details-content {
 /* L6 — text-box trim on CTA labels (progressive)                              */
 /* -------------------------------------------------------------------------- */
 .lt-cta {
-  text-box: trim-both cap alphabetic;
   padding-block: 0.95rem;
+  text-box: trim-both cap alphabetic;
 }
 
 /* -------------------------------------------------------------------------- */

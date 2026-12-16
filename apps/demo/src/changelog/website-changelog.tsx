@@ -1,6 +1,7 @@
 import { SITE_CHANGES } from "../content/changelog-website";
 import { GITHUB_REPO_URL } from "../content/site";
-import { Badge, type BadgeVariant } from "../docs/badge";
+import type { BadgeVariant } from "../docs/badge";
+import { Badge } from "../docs/badge";
 import { ChangelogShell, Entry, InlineText, pullRequestUrl, refLink } from "./changelog-parts";
 import type { SiteTag } from "./types";
 
@@ -19,13 +20,13 @@ export const WebsiteChangelog = () => (
   >
     {SITE_CHANGES.map((change) => (
       <Entry date={change.date} key={`${change.date} ${change.title}`}>
-        <h2 className="m-0 font-semibold text-lg text-text-primary tracking-tight sm:pt-1">
+        <h2 className="text-text-primary m-0 text-lg font-semibold tracking-tight sm:pt-1">
           {change.title}
         </h2>
         <ul className="m-0 mt-4 grid list-none gap-3 p-0">
           {change.items.map((item) => (
             <li
-              className="grid gap-1 text-sm text-text-tertiary leading-relaxed sm:grid-cols-[116px_minmax(0,1fr)] sm:gap-3"
+              className="text-text-tertiary grid gap-1 text-sm leading-relaxed sm:grid-cols-[116px_minmax(0,1fr)] sm:gap-3"
               key={item.text}
             >
               <span className="sm:pt-[3px]">
@@ -38,7 +39,7 @@ export const WebsiteChangelog = () => (
           ))}
         </ul>
         {change.prs.length > 0 && (
-          <p className="mt-5 mb-0 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[12px] text-text-dimmed">
+          <p className="text-text-dimmed mt-5 mb-0 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[12px]">
             {change.prs.map((pr) => (
               <a
                 className={refLink}

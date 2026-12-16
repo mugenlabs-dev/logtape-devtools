@@ -60,9 +60,9 @@ export const PauseResume: Story = {
   decorators: [withLogStore(typicalRecords)],
   play: async ({ canvas, userEvent, step }) => {
     await step("Pause logs", async () => {
-      const pauseBtn = canvas.getByRole("button", { name: /Pause/ });
+      const pauseBtn = canvas.getByRole("button", { name: /Pause/u });
       await userEvent.click(pauseBtn);
-      await expect(canvas.getByRole("button", { name: /Resume/ })).toBeInTheDocument();
+      await expect(canvas.getByRole("button", { name: /Resume/u })).toBeInTheDocument();
     });
     await step("Emit while paused does not change visible rows", async () => {
       const before = canvas.getAllByTestId("log-row").length;
@@ -82,9 +82,9 @@ export const PauseResume: Story = {
       await expect(getActiveStoryStore().hasListeners()).toBe(true);
     });
     await step("Resume shows logs emitted while paused", async () => {
-      const resumeBtn = canvas.getByRole("button", { name: /Resume/ });
+      const resumeBtn = canvas.getByRole("button", { name: /Resume/u });
       await userEvent.click(resumeBtn);
-      await expect(canvas.getByRole("button", { name: /Pause/ })).toBeInTheDocument();
+      await expect(canvas.getByRole("button", { name: /Pause/u })).toBeInTheDocument();
       await waitFor(() => {
         expect(canvas.getByText("emitted-while-paused-unique")).toBeInTheDocument();
       });
@@ -98,7 +98,7 @@ export const ClearLogs: Story = {
     await step("Clear all logs", async () => {
       const rows = await canvas.findAllByTestId("log-row");
       await expect(rows.length).toBeGreaterThan(0);
-      const clearBtn = canvas.getByRole("button", { name: /Clear/ });
+      const clearBtn = canvas.getByRole("button", { name: /Clear/u });
       await userEvent.click(clearBtn);
       await waitFor(() => {
         expect(canvas.getByText("No logs yet")).toBeInTheDocument();
@@ -118,7 +118,7 @@ export const ClearKeepsCategoryFilter: Story = {
       await expect(canvas.getByTitle("Remove lib.http")).toBeInTheDocument();
     });
     await step("Clear keeps the active filter's chip", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: /Clear/ }));
+      await userEvent.click(canvas.getByRole("button", { name: /Clear/u }));
       await waitFor(() => {
         expect(canvas.getByText("No logs yet")).toBeInTheDocument();
       });
@@ -155,12 +155,12 @@ export const CollapsedSidebarIsInert: Story = {
       await expect(sidebar.inert).toBe(false);
     });
     await step("Hiding the controls takes them out of the Tab order", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: /Hide controls/ }));
+      await userEvent.click(canvas.getByRole("button", { name: /Hide controls/u }));
       await waitFor(() => expect(sidebar.inert).toBe(true));
       // Shift+Tab from the toggle would land on the search box if it were reachable.
       await userEvent.tab({ shift: true });
       await expect(sidebar.contains(document.activeElement)).toBe(false);
-      await userEvent.click(canvas.getByRole("button", { name: /Show controls/ }));
+      await userEvent.click(canvas.getByRole("button", { name: /Show controls/u }));
       await waitFor(() => expect(sidebar.inert).toBe(false));
     });
   },
@@ -170,8 +170,8 @@ export const Paused: Story = {
   decorators: [withLogStore(typicalRecords)],
   play: async ({ canvas, userEvent, step }) => {
     await step("Pause, and stay paused", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: /Pause/ }));
-      await expect(canvas.getByRole("button", { name: /Resume/ })).toBeInTheDocument();
+      await userEvent.click(canvas.getByRole("button", { name: /Pause/u }));
+      await expect(canvas.getByRole("button", { name: /Resume/u })).toBeInTheDocument();
     });
   },
 };
@@ -180,7 +180,7 @@ export const CollapsedSidebar: Story = {
   decorators: [withLogStore(typicalRecords)],
   play: async ({ canvas, userEvent, step }) => {
     await step("The compact controls are named", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: /Hide controls/ }));
+      await userEvent.click(canvas.getByRole("button", { name: /Hide controls/u }));
       // The sidebar's own buttons are still in the page, inert.
       await expect(canvas.getByTitle("Pause")).toHaveAccessibleName("Pause");
       await expect(canvas.getByTitle("Clear")).toHaveAccessibleName("Clear");

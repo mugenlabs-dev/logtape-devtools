@@ -83,8 +83,8 @@ const useDemoTick = (intervalMs: number) => {
 const DemoShell = ({ caption, children }: { caption: string; children: ReactNode }) => (
   <div className="lt-card w-full border border-[#333] bg-[#1e1e1e] p-4 font-mono text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.3)]">
     <div className="flex h-[148px] flex-col justify-center gap-1.5">{children}</div>
-    <div className="lt-card-chrome mt-3 border-[#2a2a2a] border-t pt-2.5">
-      <p className="m-0 h-[30px] overflow-clip font-sans text-[#888] text-[11px] leading-[15px]">
+    <div className="lt-card-chrome mt-3 border-t border-[#2a2a2a] pt-2.5">
+      <p className="m-0 h-[30px] overflow-clip font-sans text-[11px] leading-[15px] text-[#888]">
         {caption}
       </p>
     </div>
@@ -112,11 +112,11 @@ interface DemoLog {
 
 const LogRow = ({ log }: { log: DemoLog }) => (
   <div className="flex h-[24px] items-center gap-1.5 overflow-clip rounded bg-[#1a1a1a] px-2">
-    <span className="shrink-0 text-[#949494] text-[9px]">{log.time}</span>
+    <span className="shrink-0 text-[9px] text-[#949494]">{log.time}</span>
     <span className={`shrink-0 rounded px-1 py-px text-[8px] ${LEVEL_BADGES[log.level].className}`}>
       {LEVEL_BADGES[log.level].abbr}
     </span>
-    <span className="shrink-0 text-[#93c5fd] text-[10px]">{log.category}</span>
+    <span className="shrink-0 text-[10px] text-[#93c5fd]">{log.category}</span>
     <span className="truncate text-[#c9c9c9]">{log.message}</span>
   </div>
 );
@@ -329,7 +329,7 @@ export const StructuredInspectionDemo = () => {
         <div className="h-[104px] overflow-clip rounded bg-[#1a1a1a]">
           <div className="flex items-center gap-1.5 px-2 py-1">
             <span
-              className={`text-[#999] text-[9px] transition-transform duration-300 ${expanded ? "rotate-90" : ""}`}
+              className={`text-[9px] text-[#999] transition-transform duration-300 ${expanded ? "rotate-90" : ""}`}
               style={{ transitionTimingFunction: "var(--ease-out)" }}
             >
               ▶
@@ -339,13 +339,13 @@ export const StructuredInspectionDemo = () => {
             >
               ERR
             </span>
-            <span className="shrink-0 text-[#93c5fd] text-[10px]">app·api</span>
+            <span className="shrink-0 text-[10px] text-[#93c5fd]">app·api</span>
             <span className="truncate text-[#c9c9c9]">POST /api/checkout failed (502)</span>
           </div>
           <div
             className={`lt-demo-collapse overflow-hidden ps-7 ${expanded ? "max-h-24 pb-1.5 opacity-100" : "max-h-0 opacity-0"}`}
           >
-            <div className="text-[#8b8b8b] leading-relaxed">
+            <div className="leading-relaxed text-[#8b8b8b]">
               <div>
                 <span className="text-[#93c5fd]">order</span>: {"{ id: "}
                 <span className="text-[#fca5a5]">"ord_8123"</span>

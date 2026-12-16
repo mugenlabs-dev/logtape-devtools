@@ -61,8 +61,8 @@ const DEFAULT_MAX_RECORDS = 1000;
  */
 function normalizeMaxRecords(value: number | undefined): number {
   const numeric = Math.floor(Number(value ?? DEFAULT_MAX_RECORDS));
-  // NaN fails the comparison as well.
-  return numeric > 0 ? numeric : 0;
+  // NaN keeps none: Math.max would hand it back.
+  return Number.isNaN(numeric) ? 0 : Math.max(numeric, 0);
 }
 
 function schedule(callback: () => void): void {

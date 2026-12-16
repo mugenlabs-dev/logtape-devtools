@@ -62,9 +62,9 @@ export const ChangelogShell = ({
   children: ReactNode;
   source: { href: string; label: string };
 }) => (
-  <article className="py-16 pb-40 text-text-secondary content-grid">
+  <article className="text-text-secondary content-grid py-16 pb-40">
     <div>
-      <p className="mb-3 font-mono text-[12px] text-text-dimmed tracking-wide">
+      <p className="text-text-dimmed mb-3 font-mono text-[12px] tracking-wide">
         <Link className="lt-footer-link text-accent-text no-underline" to="/">
           {SITE_NAME}
         </Link>
@@ -72,12 +72,12 @@ export const ChangelogShell = ({
         <span>Changelog</span>
       </p>
       <h1
-        className="m-0 font-bold text-text-primary tracking-tight"
+        className="text-text-primary m-0 font-bold tracking-tight"
         style={{ fontSize: "var(--text-page-title)" }}
       >
         Changelog
       </h1>
-      <p className="mt-4 mb-0 max-w-[34rem] text-base text-text-muted leading-relaxed">
+      <p className="text-text-muted mt-4 mb-0 max-w-[34rem] text-base leading-relaxed">
         What changed in the package and on this site, and the day each change shipped.
       </p>
 
@@ -93,7 +93,7 @@ export const ChangelogShell = ({
               to={tab.to}
             >
               {tab.label}
-              <span className="ms-1 font-medium text-[12px] text-text-muted">{tab.count}</span>
+              <span className="text-text-muted ms-1 text-[12px] font-medium">{tab.count}</span>
             </Link>
           ))}
         </nav>
@@ -124,10 +124,10 @@ export const Entry = ({
   id?: string;
 }) => (
   <article
-    className="grid gap-1.5 border-border-primary border-t py-8 sm:grid-cols-[108px_minmax(0,1fr)] sm:gap-7 sm:py-10"
+    className="border-border-primary grid gap-1.5 border-t py-8 sm:grid-cols-[108px_minmax(0,1fr)] sm:gap-7 sm:py-10"
     id={id}
   >
-    <time className="font-mono text-[12px] text-text-dimmed sm:pt-[9px]" dateTime={date}>
+    <time className="text-text-dimmed font-mono text-[12px] sm:pt-[9px]" dateTime={date}>
       {formatDate(date)}
     </time>
     <div className="min-w-0">{children}</div>

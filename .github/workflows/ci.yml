@@ -3,7 +3,7 @@ name: CI/CD
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [ main ]
   # Nightly full run, so new advisories and upstream breakage show up between changes
   schedule:
     - cron: "17 6 * * *"
@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         # The oldest and newest versions the peer ranges allow
-        peers: [oldest, latest]
+        peers: [ oldest, latest ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -195,7 +195,7 @@ jobs:
   deploy-preview:
     name: Deploy Preview
     runs-on: ubuntu-latest
-    needs: [changes, check, storybook, build]
+    needs: [ changes, check, storybook, build ]
     if: needs.changes.outputs.code == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     timeout-minutes: 4
     outputs:
@@ -269,7 +269,7 @@ jobs:
 
   e2e-preview:
     name: E2E Tests (preview)
-    needs: [changes, deploy-preview]
+    needs: [ changes, deploy-preview ]
     if: needs.changes.outputs.code == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -305,7 +305,7 @@ jobs:
   promote:
     name: Promote to Production
     runs-on: ubuntu-latest
-    needs: [changes, e2e-preview, deploy-preview]
+    needs: [ changes, e2e-preview, deploy-preview ]
     if: needs.changes.outputs.code == 'true' && github.ref == 'refs/heads/main' && github.event_name == 'push'
     timeout-minutes: 2
     steps:
@@ -322,7 +322,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
-    needs: [promote]
+    needs: [ promote ]
     timeout-minutes: 2
     permissions:
       contents: write

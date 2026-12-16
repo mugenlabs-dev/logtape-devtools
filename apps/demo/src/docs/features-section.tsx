@@ -62,16 +62,16 @@ const FEATURES: {
 ];
 
 export const FeaturesSection = () => (
-  <section className="pb-24 content-grid content-grid--wide">
+  <section className="content-grid content-grid--wide pb-24">
     <div className="flex flex-col gap-14">
       {FEATURES.map((feature, index) => (
         <div className="feature-grid" key={feature.title}>
           <div className={index % 2 === 1 ? "lg:order-2" : ""}>
-            <div className="mb-2 inline-flex items-center gap-[0.4em] text-accent-text">
+            <div className="text-accent-text mb-2 inline-flex items-center gap-[0.4em]">
               <feature.icon className="lt-icon-cap" size={20} />
-              <h2 className="m-0 font-semibold text-[17px] text-text-primary">{feature.title}</h2>
+              <h2 className="text-text-primary m-0 text-[17px] font-semibold">{feature.title}</h2>
             </div>
-            <p className="m-0 text-sm text-text-muted leading-relaxed">{feature.description}</p>
+            <p className="text-text-muted m-0 text-sm leading-relaxed">{feature.description}</p>
           </div>
           <div className={index % 2 === 1 ? "lg:order-1" : ""}>
             <feature.demo />
