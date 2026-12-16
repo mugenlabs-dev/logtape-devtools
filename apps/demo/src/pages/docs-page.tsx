@@ -613,7 +613,9 @@ export const DocsPage = () => (
                         <td className="px-4 py-2 text-text-muted">1000</td>
                         <td className="px-4 py-2 text-text-muted">
                           Maximum number of records to retain.{" "}
-                          <code className="text-text-primary">0</code> disables buffering entirely.
+                          <code className="text-text-primary">0</code> disables buffering entirely,
+                          and <code className="text-text-primary">Infinity</code> retains every
+                          record.
                         </td>
                       </tr>
                     </tbody>

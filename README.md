@@ -196,7 +196,7 @@ Creates an isolated log store. Records live in a fixed-capacity ring buffer, so 
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `maxRecords` | `number` | `1000` | Maximum number of records to retain. `0` disables buffering entirely |
+| `maxRecords` | `number` | `1000` | Maximum number of records to retain. `0` disables buffering entirely, and `Infinity` retains every record |
 
 The returned `LogStore` exposes:
 
