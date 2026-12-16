@@ -355,13 +355,14 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # v2 of the action goes with Changesets 3: it reads what was published from
+      # the CLI's output file. v1 read it from the log lines Changesets 2 printed,
+      # so under Changesets 3 it published to npm but pushed no tag and no release.
       - name: Create Release PR or Publish
-        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          publish: pnpm changeset publish
-          version: pnpm changeset version
-          title: "chore: version packages"
-          commit: "chore: version packages"
-          createGithubReleases: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish-script: pnpm changeset publish
+          version-script: pnpm changeset version
+          pr-title: "chore: version packages"
+          commit-message: "chore: version packages"
+          create-github-releases: true
