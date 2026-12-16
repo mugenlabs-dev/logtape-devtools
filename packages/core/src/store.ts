@@ -45,6 +45,7 @@ export interface LogStore {
 export interface LogStoreOptions {
   /**
    * Maximum number of log records to retain. Older records are evicted first.
+   * `0` retains none, and `Infinity` retains every record.
    *
    * @default 1000
    */
@@ -56,10 +57,12 @@ const DEFAULT_MAX_RECORDS = 1000;
 /**
  * Coerce a user-supplied capacity into a non-negative integer. Fractions would
  * defeat the `size < max` capacity check and NaN would wedge the ring buffer.
+ * `Infinity` stays as it is: a limit no store reaches, so nothing is evicted.
  */
 function normalizeMaxRecords(value: number | undefined): number {
   const numeric = Math.floor(Number(value ?? DEFAULT_MAX_RECORDS));
-  return Number.isFinite(numeric) && numeric > 0 ? numeric : 0;
+  // NaN fails the comparison as well.
+  return numeric > 0 ? numeric : 0;
 }
 
 function schedule(callback: () => void): void {
