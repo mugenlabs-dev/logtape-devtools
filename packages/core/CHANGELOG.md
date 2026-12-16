@@ -1,5 +1,11 @@
 # @mugenlabs/logtape-devtools
 
+## 0.4.12
+
+### Patch Changes
+
+- 3741b31: A level toggle switches its fill and its text at once and fades only its border. The fade from a lit chip to an unlit one passed through colours under 4.5:1: halfway, the warning chip was brown on brown.
+
 ## 0.4.11
 
 ### Patch Changes
