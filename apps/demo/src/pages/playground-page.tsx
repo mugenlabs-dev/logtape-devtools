@@ -246,7 +246,7 @@ export const PlaygroundPage = () => {
                 className={`lt-control lt-cta rounded-lg px-5 font-semibold text-sm ${
                   autoLog
                     ? "lt-control--danger-soft bg-red-500/15 text-red-400"
-                    : "lt-control--accent-soft bg-accent/15 text-accent-light"
+                    : "lt-control--accent-soft bg-accent/15 text-accent-text"
                 }`}
                 onClick={() => setAutoLog((v) => !v)}
                 type="button"
@@ -274,12 +274,13 @@ export const PlaygroundPage = () => {
               <div className="lt-wrap-safe gap-2">
                 {levels.map((level) => {
                   const colorMap: Record<string, string> = {
-                    debug: "bg-[#55aa55]/20 text-[#88bb88]",
-                    error: "bg-red-500/20 text-red-400",
-                    fatal: "bg-red-700/20 text-red-300",
-                    info: "bg-blue-500/20 text-blue-400",
-                    trace: "bg-[#5555aa]/20 text-[#8888bb]",
-                    warning: "bg-yellow-500/20 text-yellow-400",
+                    // Text colour for the light theme first, then the dark one.
+                    debug: "bg-[#55aa55]/20 text-[color:light-dark(#2f6b2f,#88bb88)]",
+                    error: "bg-red-500/20 text-[color:light-dark(#b91c1c,#ff6467)]",
+                    fatal: "bg-red-700/20 text-[color:light-dark(#7f1d1d,#ffa2a2)]",
+                    info: "bg-blue-500/20 text-[color:light-dark(#1d4ed8,#51a2ff)]",
+                    trace: "bg-[#5555aa]/20 text-[color:light-dark(#3f3f8f,#8888bb)]",
+                    warning: "bg-yellow-500/20 text-[color:light-dark(#854d0e,#fdc700)]",
                   };
                   return (
                     <button

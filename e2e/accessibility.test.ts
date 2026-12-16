@@ -11,9 +11,9 @@ import {
   waitForPlaygroundReady,
 } from "./helpers";
 
-/** One line per failing element of the panel, so a failure reads as what to fix. */
-const panelFailures = (panel: Locator): Promise<string[]> =>
-  panel.evaluate(async (root, rules) => {
+/** One line per failing element under `scope`, so a failure reads as what to fix. */
+const axeFailures = (scope: Locator): Promise<string[]> =>
+  scope.evaluate(async (root, rules) => {
     const results = await (globalThis as unknown as { axe: typeof import("axe-core") }).axe.run(
       root,
       rules
@@ -25,6 +25,40 @@ const panelFailures = (panel: Locator): Promise<string[]> =>
       })
     );
   }, WCAG_RULES);
+
+const SITE_PAGES = [
+  "./",
+  "./playground",
+  "./changelog",
+  "./changelog/website",
+  "./developers",
+  "./about",
+  "./contact",
+  "./privacy",
+  "./no-such-page",
+];
+
+// The site has a light and a dark theme, and a colour that passes in one can fail in the other.
+for (const theme of ["dark", "light"] as const) {
+  test(`every page of the site passes axe in the ${theme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.addInitScript((value) => {
+      localStorage.setItem("logtape-devtools:theme", value);
+    }, theme);
+
+    for (const path of SITE_PAGES) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      if (path === "./") {
+        // The code blocks are highlighted after the page renders.
+        await expect(page.locator("pre.shiki").first()).toBeAttached();
+      }
+      await page.evaluate(axe.source);
+
+      expect(await axeFailures(page.locator("#root")), path).toStrictEqual([]);
+    }
+  });
+}
 
 // The stories check every state of the panel on its own. This checks the panel where it
 // runs: inside the devtools, on a page with its own styles.
@@ -40,23 +74,23 @@ test.describe("Accessibility", () => {
     await page.evaluate(axe.source);
     const panel = page.getByTestId("logtape-devtools-panel");
 
-    expect(await panelFailures(panel)).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
 
     await clickInDevTools(page, "[data-testid='log-row']");
     await expect(panel.getByTestId("log-detail")).toBeAttached();
-    expect(await panelFailures(panel)).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
 
     await clickInDevTools(page, "[data-testid='level-toggle-error']");
     await waitForLogCount(page, 1);
-    expect(await panelFailures(panel)).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
 
     await fillInDevTools(page, "[data-testid='search-input']", "no-log-says-this");
     await expect(panel.getByTestId("log-list-empty")).toHaveText("No logs match the filters");
-    expect(await panelFailures(panel)).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
 
     await clickInDevTools(page, "[data-testid='logtape-devtools-panel'] [aria-expanded='true']");
     await expect(panel.getByTitle("Expand sidebar")).toBeAttached();
-    expect(await panelFailures(panel)).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
   });
 
   test("Tab moves through the panel and past the category field", async ({ page }) => {

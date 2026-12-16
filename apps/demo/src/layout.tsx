@@ -25,7 +25,7 @@ const NavLink = ({
   return (
     <Link
       className={`lt-nav-link lt-control inline-flex items-center gap-[0.4em] rounded-md px-3 py-1.5 font-medium text-sm max-sm:px-2 ${
-        isActive ? "bg-accent/15 text-accent-light" : "text-text-muted"
+        isActive ? "bg-accent/15 text-accent-text" : "text-text-muted"
       }`}
       to={to}
     >
@@ -56,7 +56,7 @@ const GithubLink = () => {
   );
 };
 
-const footerLinkClass = "lt-footer-link text-accent-light no-underline";
+const footerLinkClass = "lt-footer-link text-accent-text no-underline";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
   const pathname = useRouterState({ select: (s) => s.location.pathname });

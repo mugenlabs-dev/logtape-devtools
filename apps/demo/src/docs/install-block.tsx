@@ -67,7 +67,7 @@ const CopyButton = ({ text }: { text: string }) => {
       type="button"
     >
       {copied ? (
-        <CheckIcon className="lt-icon-cap text-accent-green" ref={iconRef} size={14} />
+        <CheckIcon className="lt-icon-cap text-code-green" ref={iconRef} size={14} />
       ) : (
         <CopyIcon className="lt-icon-cap" ref={iconRef} size={14} />
       )}
@@ -88,7 +88,7 @@ export const InstallBlock = ({ dev = true, packages }: { dev?: boolean; packages
           return (
             <button
               className={`lt-control lt-pm-tab inline-flex items-center gap-[0.4em] px-4 py-2 font-medium text-sm ${
-                active ? "border-accent border-b-2 text-accent-light" : "text-text-muted"
+                active ? "border-accent border-b-2 text-accent-text" : "text-text-muted"
               }`}
               key={m}
               onClick={() => setPm(m)}
@@ -101,7 +101,7 @@ export const InstallBlock = ({ dev = true, packages }: { dev?: boolean; packages
         })}
       </div>
       <div className="lt-card-inner m-[6px] flex items-center justify-between bg-code-block-bg px-4 py-3">
-        <code className="font-mono text-accent-green text-sm">{command}</code>
+        <code className="font-mono text-code-green text-sm">{command}</code>
         <CopyButton text={command} />
       </div>
     </div>

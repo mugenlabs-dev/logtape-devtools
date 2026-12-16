@@ -93,7 +93,7 @@ export const ChangelogShell = ({
               to={tab.to}
             >
               {tab.label}
-              <span className="ms-1 font-medium text-[12px] text-text-dimmed">{tab.count}</span>
+              <span className="ms-1 font-medium text-[12px] text-text-muted">{tab.count}</span>
             </Link>
           ))}
         </nav>

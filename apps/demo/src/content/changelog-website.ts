@@ -24,6 +24,10 @@ export const SITE_CHANGES: SiteChange[] = [
         tag: "Fix",
         text: "The Docs, Developers, About, Contact and Privacy pages have their own title in the browser tab, and each page has one description.",
       },
+      {
+        tag: "Fix",
+        text: "Text on every page meets WCAG AA contrast in both themes: links and tabs in the light theme, the level buttons in the playground, code comments, and the small demos on the home page.",
+      },
     ],
     prs: [32],
     title: "Changelog",

@@ -112,7 +112,7 @@ interface DemoLog {
 
 const LogRow = ({ log }: { log: DemoLog }) => (
   <div className="flex h-[24px] items-center gap-1.5 overflow-clip rounded bg-[#1a1a1a] px-2">
-    <span className="shrink-0 text-[#555] text-[9px]">{log.time}</span>
+    <span className="shrink-0 text-[#949494] text-[9px]">{log.time}</span>
     <span className={`shrink-0 rounded px-1 py-px text-[8px] ${LEVEL_BADGES[log.level].className}`}>
       {LEVEL_BADGES[log.level].abbr}
     </span>
@@ -285,10 +285,10 @@ export const CategorySearchDemo = () => {
     <div ref={ref}>
       <DemoShell caption={step.caption}>
         <div className="mb-0.5 flex items-center gap-1.5 rounded border border-[#444] bg-[#252525] px-2 py-1 text-[#e0e0e0]">
-          <span className="text-[#666]">⌕</span>
+          <span className="text-[#999]">⌕</span>
           <span>{step.query}</span>
           <span className="lt-pulse -ms-1 animate-pulse text-[#6366f1]">▏</span>
-          {step.query === "" ? <span className="text-[#555]">Filter by category…</span> : null}
+          {step.query === "" ? <span className="text-[#949494]">Filter by category…</span> : null}
         </div>
         {/* Fixed-height list so collapsing rows never re-center the search box. */}
         <div className="flex h-[114px] flex-col gap-1.5">
@@ -329,7 +329,7 @@ export const StructuredInspectionDemo = () => {
         <div className="h-[104px] overflow-clip rounded bg-[#1a1a1a]">
           <div className="flex items-center gap-1.5 px-2 py-1">
             <span
-              className={`text-[#666] text-[9px] transition-transform duration-300 ${expanded ? "rotate-90" : ""}`}
+              className={`text-[#999] text-[9px] transition-transform duration-300 ${expanded ? "rotate-90" : ""}`}
               style={{ transitionTimingFunction: "var(--ease-out)" }}
             >
               ▶
@@ -462,7 +462,7 @@ export const BoundedMemoryDemo = () => {
           <span>
             buffer <span className="text-[#e0e0e0]">25 / 25</span>
           </span>
-          <span className="text-[#666]">
+          <span className="text-[#999]">
             evicted <span className="text-[#facc15]">{MEMORY_EVICTED_BASE + tick}</span>
           </span>
         </div>
