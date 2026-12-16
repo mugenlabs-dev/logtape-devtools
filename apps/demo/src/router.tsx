@@ -44,7 +44,10 @@ const rootRoute = createRootRoute({
     </>
   ),
   errorComponent: ErrorPage,
-  head: () => ({ meta: [{ title: SITE_NAME }] }),
+  // A route's own title or description replaces these.
+  head: () => ({
+    meta: [{ title: SITE_NAME }, { content: SITE_DESCRIPTION, name: "description" }],
+  }),
   notFoundComponent: NotFoundPage,
 });
 
@@ -62,12 +65,12 @@ const docsRoute = createRoute({
   getParentRoute: () => rootRoute,
   head: () => ({
     meta: [
+      { title: `Docs · ${PACKAGE_NAME}` },
       {
         content: `${SITE_DESCRIPTION} Documentation and API reference for ${PACKAGE_NAME}.`,
         name: "description",
       },
     ],
-    title: `Docs · ${PACKAGE_NAME}`,
   }),
   path: "/docs",
 });
@@ -86,12 +89,12 @@ const developersRoute = createRoute({
   getParentRoute: () => rootRoute,
   head: () => ({
     meta: [
+      { title: `Developers · ${PACKAGE_NAME}` },
       {
         content: `Developer portal for ${PACKAGE_NAME} — docs, playground, npm, and agent links from ${ORG_NAME}.`,
         name: "description",
       },
     ],
-    title: `Developers · ${PACKAGE_NAME}`,
   }),
   path: "/developers",
 });
@@ -101,12 +104,12 @@ const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   head: () => ({
     meta: [
+      { title: `About · ${PACKAGE_NAME}` },
       {
         content: `About ${PACKAGE_NAME} — the ${ORG_NAME} TanStack DevTools plugin for LogTape.`,
         name: "description",
       },
     ],
-    title: `About · ${PACKAGE_NAME}`,
   }),
   path: "/about",
 });
@@ -116,12 +119,12 @@ const contactRoute = createRoute({
   getParentRoute: () => rootRoute,
   head: () => ({
     meta: [
+      { title: `Contact · ${PACKAGE_NAME}` },
       {
         content: `Contact ${SITE_NAME} via GitHub Issues.`,
         name: "description",
       },
     ],
-    title: `Contact · ${PACKAGE_NAME}`,
   }),
   path: "/contact",
 });
@@ -131,12 +134,12 @@ const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
   head: () => ({
     meta: [
+      { title: `Privacy · ${PACKAGE_NAME}` },
       {
         content: `Privacy for ${SITE_NAME} — PostHog (EU) for page visits and errors; cookieless; npm library sends nothing to Mugenlabs.`,
         name: "description",
       },
     ],
-    title: `Privacy · ${PACKAGE_NAME}`,
   }),
   path: "/privacy",
 });
