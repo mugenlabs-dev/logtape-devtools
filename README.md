@@ -317,7 +317,7 @@ This README is also the npm README: `pnpm readme:sync` copies it to `packages/co
 | Path | Contents |
 | --- | --- |
 | `packages/core` | The published package — sink, store, and the React panel, plus its Storybook stories |
-| `apps/demo` | The demo and documentation site (Vite + TanStack Router) deployed at logtape-devtools.mugenlabs.dev |
+| `apps/demo` | The demo and documentation site (Vite + React + TanStack Start, prerendered) deployed at logtape-devtools.mugenlabs.dev |
 | `e2e` | Playwright specs driving the demo app against a real DevTools panel |
 | `scripts` | CI and repo scripts (path filter, audits, peer pinning, README sync, OG image) |
 

@@ -23,7 +23,14 @@ export const DevelopersPage = () => (
         <Link to="/">Homepage</Link> — same documentation with product overview
       </li>
       <li>
+        <Link to="/changelog">Changelog</Link> — every release of the package, and the changes to
+        this site
+      </li>
+      <li>
         <a href={`${SITE_URL}llms.txt`}>llms.txt</a> — when-to-use guidance for agents
+      </li>
+      <li>
+        <a href={`${SITE_URL}llms-full.txt`}>llms-full.txt</a> — the full documentation as Markdown
       </li>
       <li>
         <a href={`${SITE_URL}index.md`}>index.md</a> — Markdown homepage body
