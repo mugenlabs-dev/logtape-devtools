@@ -3,7 +3,7 @@ import { theme } from "./theme";
 const STYLE_ID = "logtape-devtools-plugin-styles";
 
 /**
- * Inject once: focus rings, hover colours and reduced motion.
+ * Inject once: focus rings, hover colours, the narrow-list layout and reduced motion.
  * Kept as a JS-injected stylesheet so `sideEffects: false` stays accurate
  * (no separate CSS import for bundlers to drop).
  *
@@ -48,6 +48,24 @@ export const ensurePluginStyles = (): void => {
 
   [data-lt-chip-remove]:hover {
     color: ${theme.colors.white} !important;
+  }
+}
+
+[data-lt-list] {
+  container-type: inline-size;
+}
+
+/* A narrow list has no room for the caller, and a narrower one none for the
+   time. Both are still in the open row's detail. */
+@container (max-width: 420px) {
+  [data-lt-caller] {
+    display: none;
+  }
+}
+
+@container (max-width: 340px) {
+  [data-lt-time] {
+    display: none;
   }
 }
 

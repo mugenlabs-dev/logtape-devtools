@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { theme } from "../theme";
 import { Toolbar } from "./toolbar";
 
@@ -157,6 +157,29 @@ export const TabMovesPastTheCategoryField: Story = {
       canvas.getByTestId("category-input").focus();
       await userEvent.tab();
       await expect(canvas.getByTestId("search-input")).toHaveFocus();
+    });
+  },
+};
+
+// While the list is open Base UI hides the rest of the page from assistive
+// technology, as it does for every combobox whose field sits outside the list.
+// What the panel owes is that leaving the field ends that.
+export const TabClosesTheCategoryList: Story = {
+  play: async ({ canvas, userEvent, step }) => {
+    const input = canvas.getByTestId("category-input");
+
+    await step("The list opens", async () => {
+      await userEvent.click(input);
+      await within(document.body).findByRole("listbox");
+    });
+
+    await step("Tab closes it, and nothing is left hidden", async () => {
+      await userEvent.tab();
+      await expect(canvas.getByTestId("search-input")).toHaveFocus();
+      await waitFor(() =>
+        expect(within(document.body).queryByRole("listbox")).not.toBeInTheDocument()
+      );
+      await expect(canvas.getByTestId("search-input").closest('[aria-hidden="true"]')).toBeNull();
     });
   },
 };

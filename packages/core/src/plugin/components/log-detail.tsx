@@ -76,12 +76,12 @@ function getPropertiesJson(record: DevtoolsLogRecord): string {
   return json;
 }
 
-export const LogDetail = ({ record }: { record: DevtoolsLogRecord }) => {
+export const LogDetail = ({ id, record }: { id?: string; record: DevtoolsLogRecord }) => {
   const levelColors = getLevelColors(record.level);
   const hasProperties = Object.keys(record.properties).length > 0;
 
   return (
-    <div data-testid="log-detail" style={{ ...containerStyle, background: levelColors.bg }}>
+    <div data-testid="log-detail" id={id} style={{ ...containerStyle, background: levelColors.bg }}>
       <DetailRow label="Time">{formatDateTime(record.timestamp)}</DetailRow>
       <DetailRow label="Level">
         <span style={{ color: levelColors.color, fontWeight: 600 }}>{record.level}</span>
