@@ -35,6 +35,16 @@
                 }
               }
             }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -97,6 +107,7 @@
           "detail": { "type": "string" },
           "code": { "type": "string" },
           "resolution": { "type": "string" },
+          "instance": { "type": "string", "format": "uri" },
           "documentation_url": { "type": "string", "format": "uri" }
         }
       }

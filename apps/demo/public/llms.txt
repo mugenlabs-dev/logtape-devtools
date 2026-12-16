@@ -18,7 +18,7 @@ Do not use this package as a production log shipping pipeline, a hosted logging 
 
 ## How agents should call this product
 
-1. Read the docs homepage or `/docs` for installation, quick start, and the API reference.
+1. Read the full documentation as Markdown at `/llms-full.txt` (also served for `/docs` with `Accept: text/markdown`). It covers installation, quick start, production use, the API reference, and troubleshooting.
 2. Install from npm: `npm install -D @mugenlabs/logtape-devtools` (peers include `@logtape/logtape`; host the panel with `@tanstack/react-devtools` when you want the UI).
 3. Use `createLogTapeDevtools()` to get `{ sink, plugin }`, configure LogTape with the sink, and mount the plugin. For React-free / server / worker config, import from `@mugenlabs/logtape-devtools/sink`.
 4. Use the playground at `/playground` to exercise the panel.
@@ -35,6 +35,7 @@ Do not use this package as a production log shipping pipeline, a hosted logging 
 - [About Mugenlabs / logtape-devtools](https://logtape-devtools.mugenlabs.dev/about)
 - [Contact (GitHub Issues only)](https://logtape-devtools.mugenlabs.dev/contact)
 - [Privacy](https://logtape-devtools.mugenlabs.dev/privacy)
+- [Full documentation as Markdown](https://logtape-devtools.mugenlabs.dev/llms-full.txt)
 - [Markdown homepage body](https://logtape-devtools.mugenlabs.dev/index.md)
 - [Site catalog API](https://logtape-devtools.mugenlabs.dev/api/v1/site)
 - [OpenAPI (site catalog)](https://logtape-devtools.mugenlabs.dev/openapi.json)
@@ -53,4 +54,4 @@ The site uses PostHog (EU) to count page visits and catch errors. It runs withou
 
 ## Usage
 
-Prefer the canonical site `https://logtape-devtools.mugenlabs.dev/`. Agents may request Markdown with `Accept: text/markdown`. Do not submit credentials or private application log data to this documentation site.
+Prefer the canonical site `https://logtape-devtools.mugenlabs.dev/`. Agents may request Markdown with `Accept: text/markdown`: `/` returns the homepage summary and `/docs` returns the full documentation. Do not submit credentials or private application log data to this documentation site.
