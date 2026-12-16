@@ -43,7 +43,6 @@ export default defineConfig({
             provider: playwright(),
           },
           name: "storybook",
-          setupFiles: ["./packages/core/.storybook/vitest.setup.ts"],
         },
       },
     ],
