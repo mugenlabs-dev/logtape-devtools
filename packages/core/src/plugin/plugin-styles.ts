@@ -3,7 +3,7 @@ import { theme } from "./theme";
 const STYLE_ID = "logtape-devtools-plugin-styles";
 
 /**
- * Inject once: focus rings, hover colours, the narrow-list layout and reduced motion.
+ * Inject once: box sizing, focus rings, hover colours, the narrow-list layout and reduced motion.
  * Kept as a JS-injected stylesheet so `sideEffects: false` stays accurate
  * (no separate CSS import for bundlers to drop).
  *
@@ -21,6 +21,14 @@ export const ensurePluginStyles = (): void => {
   const style = document.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
+/* The panel's sizes are border-box sizes. Not every host page resets this. */
+[data-lt-root],
+[data-lt-root] *,
+[data-lt-popup],
+[data-lt-popup] * {
+  box-sizing: border-box;
+}
+
 [data-lt-interactive]:focus-visible,
 [data-lt-input]:focus-visible,
 [data-lt-input-box]:focus-within {

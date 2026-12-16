@@ -122,9 +122,9 @@ test.describe("Accessibility", () => {
 
     await panel.getByTestId("level-toggle-fatal").focus();
     await page.keyboard.press("Tab");
-    await expect(panel.getByTestId("category-trigger")).toBeFocused();
-    await page.keyboard.press("Tab");
     await expect(panel.getByTestId("search-input")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByTestId("category-trigger")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(panel.getByRole("button", { name: "Hide controls" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -153,6 +153,6 @@ test.describe("Accessibility", () => {
 
     await page.keyboard.press("Tab");
     await expect(page.getByRole("listbox")).toBeHidden();
-    await expect(panel.getByTestId("search-input")).toBeFocused();
+    await expect(panel.getByRole("button", { name: "Hide controls" })).toBeFocused();
   });
 });

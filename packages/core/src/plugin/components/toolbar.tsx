@@ -115,7 +115,7 @@ const LevelToggle = ({
         fontWeight: 600,
         lineHeight: 1,
         minHeight: MIN_TARGET,
-        minWidth: "30px",
+        minWidth: MIN_TARGET,
         padding: "3px 0",
         textAlign: "center" as const,
         transition: "background 0.15s, border-color 0.15s, color 0.15s",
@@ -228,7 +228,9 @@ export const Toolbar = ({
         display: "flex",
         flexDirection: "column",
         flexShrink: 0,
-        gap: theme.spacing.xl,
+        // The panel is short inside the DevTools shell (about 270px at its
+        // default height), and the whole toolbar has to fit in it.
+        gap: theme.spacing.lg,
         height: "100%",
         minWidth: "200px",
         overflow: "auto",
@@ -237,23 +239,21 @@ export const Toolbar = ({
       }}
     >
       {/* Log count */}
-      <div style={{ textAlign: "center" }}>
-        <span
-          style={{
-            color: theme.colors.textPrimary,
-            fontFamily: theme.fontFamily.mono,
-            fontSize: theme.fontSize.lg,
-            fontWeight: 600,
-          }}
-        >
+      <div
+        style={{
+          fontFamily: theme.fontFamily.mono,
+          fontSize: theme.fontSize.md,
+          textAlign: "center",
+        }}
+      >
+        <span style={{ color: theme.colors.textPrimary, fontWeight: 600 }}>
           {filteredCount === totalCount ? `${totalCount}` : `${filteredCount} / ${totalCount}`}
-        </span>
-        <div style={{ color: theme.colors.textMuted, fontSize: theme.fontSize.sm }}>logs</div>
+        </span>{" "}
+        <span style={{ color: theme.colors.textMuted }}>logs</span>
       </div>
 
       {/* Actions */}
-      <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
-        <div style={sectionLabelStyle}>Actions</div>
+      <div style={{ display: "grid", gap: theme.spacing.sm, gridTemplateColumns: "1fr 1fr" }}>
         <button
           data-lt-button=""
           data-lt-interactive=""
@@ -314,7 +314,7 @@ export const Toolbar = ({
           style={{
             display: "grid",
             gap: theme.spacing.xs,
-            gridTemplateColumns: "repeat(3, 1fr)",
+            gridTemplateColumns: "repeat(6, 1fr)",
           }}
         >
           {LOG_LEVELS.map((level) => (
@@ -327,6 +327,22 @@ export const Toolbar = ({
             />
           ))}
         </div>
+      </div>
+
+      {/* Text search. Above the category filter, so the categories picked there are
+          listed at the bottom and move nothing. */}
+      <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
+        <div style={sectionLabelStyle}>Search</div>
+        <input
+          aria-label="Search logs"
+          data-lt-input=""
+          data-testid="search-input"
+          onChange={handleSearchChange}
+          placeholder="Search…"
+          style={inputStyle}
+          type="text"
+          value={search}
+        />
       </div>
 
       {/* Category filter: a button that opens a list with its own search field. */}
@@ -553,21 +569,6 @@ export const Toolbar = ({
             </Combobox.Portal>
           </Combobox.Root>
         )}
-      </div>
-
-      {/* Text search */}
-      <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
-        <div style={sectionLabelStyle}>Search</div>
-        <input
-          aria-label="Search logs"
-          data-lt-input=""
-          data-testid="search-input"
-          onChange={handleSearchChange}
-          placeholder="Search…"
-          style={inputStyle}
-          type="text"
-          value={search}
-        />
       </div>
     </div>
   );
