@@ -1,7 +1,3 @@
-// Serves apps/demo/dist the way vercel.json does: the same security headers on
-// every response, then the same route list. Pull-request e2e loads this, so a
-// header that blocks a script fails before the preview deploy.
-
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
