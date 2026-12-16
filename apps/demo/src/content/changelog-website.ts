@@ -16,6 +16,10 @@ export const SITE_CHANGES: SiteChange[] = [
         tag: "Design",
         text: "The header's GitHub link is an icon button, next to the theme toggle.",
       },
+      {
+        tag: "Fix",
+        text: "The Docs, Developers, About, Contact and Privacy pages have their own title in the browser tab, and each page has one description.",
+      },
     ],
     prs: [32],
     title: "Changelog",

@@ -8,6 +8,10 @@ import { ThemeProvider } from "./theme-context";
 
 initPostHog();
 
+// index.html carries a description for readers that run no JavaScript. The
+// router writes each route's own, so the static one would be a second tag.
+document.querySelector('meta[name="description"]')?.remove();
+
 const router = createRouter({ routeTree });
 
 declare module "@tanstack/react-router" {
