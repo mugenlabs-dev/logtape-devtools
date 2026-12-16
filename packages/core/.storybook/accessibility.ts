@@ -67,7 +67,9 @@ export const checkAccessibility = async ({
 
   try {
     await nextFrame();
-    const atRest = failuresOf(await axe.run(canvasElement, WCAG_RULES));
+    // An open popup is drawn at the end of the page, outside the story's canvas.
+    const popups = [...document.querySelectorAll("[data-lt-popup]")];
+    const atRest = failuresOf(await axe.run({ include: [canvasElement, ...popups] }, WCAG_RULES));
     const seen = new Set(atRest);
     const failures = [...atRest];
 

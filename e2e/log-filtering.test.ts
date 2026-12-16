@@ -65,7 +65,12 @@ test.describe("Log Filtering", () => {
   });
 
   test("category filter narrows results", async ({ page }) => {
+    await clickInDevTools(page, "[data-testid='category-trigger']");
+    await expect(page.getByTestId("category-input")).toBeVisible();
     await fillInDevTools(page, "[data-testid='category-input']", "app");
+    await clickInDevTools(page, "[role='option']");
+    await expect(page.getByTestId("category-trigger")).toHaveText("1 selected");
+
     const rows = page.locator("[data-testid='log-row']");
     await expect(rows).not.toHaveCount(0, { timeout: 5000 });
     const count = await rows.count();
