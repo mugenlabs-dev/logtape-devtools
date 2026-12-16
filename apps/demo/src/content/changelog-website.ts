@@ -9,6 +9,21 @@ export const SITE_CHANGES: SiteChange[] = [
     date: "2026-12-16",
     items: [
       {
+        tag: "Performance",
+        text: "Every page but the playground is built to HTML ahead of time, so its content shows before the JavaScript loads, and without it.",
+      },
+      {
+        tag: "Infrastructure",
+        text: "Each page lists the inline scripts it may run, by hash, in its own Content-Security-Policy. Any other inline script is blocked.",
+      },
+    ],
+    prs: [42],
+    title: "Prerendered pages",
+  },
+  {
+    date: "2026-12-16",
+    items: [
+      {
         tag: "Docs",
         text: "The docs have a list of their sections beside the content on wide screens, marking the one you are reading, and a new Troubleshooting section.",
       },

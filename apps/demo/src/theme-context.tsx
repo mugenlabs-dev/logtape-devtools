@@ -1,14 +1,6 @@
 import { play } from "cuelume";
 import type { ReactNode } from "react";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light";
 
@@ -63,6 +55,21 @@ const getSavedTheme = (): Theme => {
   return getSystemTheme();
 };
 
+const readDomTheme = (): Theme => {
+  const fromDom = document.documentElement.dataset.theme;
+  return fromDom === "light" || fromDom === "dark" ? fromDom : getSavedTheme();
+};
+
+/** The boot script and applyTheme write data-theme on <html>; re-render when it changes. */
+const subscribeToDomTheme = (onChange: () => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+};
+
+/** The prerendered HTML is always dark, so hydration must start from dark too. */
+const getServerTheme = (): Theme => "dark";
+
 const animateViewTransition = (x: number, y: number) => {
   const maxRadius = Math.hypot(
     Math.max(x, window.innerWidth - x),
@@ -80,15 +87,7 @@ const animateViewTransition = (x: number, y: number) => {
 };
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>(getSavedTheme);
-  const initialized = useRef(false);
-
-  useEffect(() => {
-    if (!initialized.current) {
-      applyTheme(theme);
-      initialized.current = true;
-    }
-  }, [theme]);
+  const theme = useSyncExternalStore(subscribeToDomTheme, readDomTheme, getServerTheme);
 
   const toggleTheme = useCallback(
     (e?: React.MouseEvent) => {
@@ -103,7 +102,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       const y = e?.clientY ?? 0;
 
       const applyNext = () => {
-        setTheme(next);
         applyTheme(next);
         try {
           localStorage.setItem(THEME_KEY, next);

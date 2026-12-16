@@ -25,10 +25,16 @@ test.describe("Changelog", () => {
     await page.goto("./changelog");
     const release = page.locator("article[id='v0.4.0']");
     const items = release.getByRole("listitem");
+    const toggle = release.getByRole("button", { name: /^Show \d+ more changes$/u });
 
     await expect(items).toHaveCount(5);
-    await release.getByRole("button", { name: /^Show \d+ more changes$/u }).click();
-    await expect(release.getByRole("button", { name: "Show fewer" })).toBeVisible();
+    // The page is prerendered; the button does nothing until React hydrates.
+    await expect(async () => {
+      await toggle.click({ timeout: 500 });
+      await expect(release.getByRole("button", { name: "Show fewer" })).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
     expect(await items.count()).toBeGreaterThan(5);
 
     await release.getByRole("button", { name: "Show fewer" }).click();
