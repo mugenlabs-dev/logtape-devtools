@@ -68,10 +68,96 @@ export const SearchFilter: Story = {
 
 export const CategoryCombobox: Story = {
   play: async ({ canvas, step }) => {
-    await step("Verify category combobox renders", async () => {
-      const categoryInput = canvas.getByTestId("category-input");
-      await expect(categoryInput).toBeInTheDocument();
-      await expect(categoryInput.getAttribute("placeholder")).toBe("Category…");
+    await step("The category button says nothing is filtered out", async () => {
+      const trigger = canvas.getByTestId("category-trigger");
+      await expect(trigger).toHaveTextContent("All categories");
+      await expect(trigger).toHaveAccessibleName("Category All categories");
+    });
+  },
+};
+
+// The search field is in the popup, so the popup is a dialog of its own and
+// opening it takes nothing else away from a screen reader.
+export const CategoryListOpen: Story = {
+  play: async ({ canvas, userEvent, step }) => {
+    const body = within(document.body);
+
+    await step("The button opens the list, and the focus goes to its search field", async () => {
+      await userEvent.click(canvas.getByTestId("category-trigger"));
+      await body.findByRole("listbox");
+      await expect(body.getByRole("dialog", { name: "Category" })).toBeInTheDocument();
+      await waitFor(() => expect(body.getByTestId("category-input")).toHaveFocus());
+      await expect(body.getAllByRole("option")).toHaveLength(4);
+    });
+
+    await step("The rest of the panel is still there for a screen reader", async () => {
+      // By role: a query that leaves out what assistive technology cannot reach.
+      const search = canvas.getByRole("textbox", { name: "Search logs" });
+      await expect(search.closest('[aria-hidden="true"], [inert]')).toBeNull();
+    });
+
+    await step("The option the arrow keys are on stands out", async () => {
+      await userEvent.keyboard("{ArrowDown}");
+      const option = body.getByRole("option", { name: "app" });
+      await waitFor(() => expect(option).toHaveAttribute("data-highlighted"));
+      // The background fades in over 0.1s.
+      await waitFor(() => expect(getComputedStyle(option).backgroundColor).toBe("rgb(42, 42, 42)"));
+    });
+
+    await step("The placeholder is as readable as the labels", async () => {
+      const field = body.getByTestId("category-input");
+      await expect(getComputedStyle(field, "::placeholder").color).toBe("rgb(153, 153, 153)");
+    });
+  },
+};
+
+export const EscapeClosesTheCategoryList: Story = {
+  play: async ({ canvas, userEvent, step }) => {
+    const body = within(document.body);
+
+    await step("The list opens", async () => {
+      await userEvent.click(canvas.getByTestId("category-trigger"));
+      await body.findByRole("listbox");
+    });
+
+    await step("Escape closes it and gives the focus back to the button", async () => {
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(body.queryByRole("listbox")).not.toBeInTheDocument());
+      await expect(canvas.getByTestId("category-trigger")).toHaveFocus();
+    });
+  },
+};
+
+export const CategorySearchFindsNothing: Story = {
+  play: async ({ canvas, userEvent, step }) => {
+    const body = within(document.body);
+
+    await step("A search no category matches says so", async () => {
+      await userEvent.click(canvas.getByTestId("category-trigger"));
+      await userEvent.type(await body.findByTestId("category-input"), "zzz");
+      await expect(await body.findByText("No category matches.")).toBeVisible();
+      await expect(body.queryByRole("option")).not.toBeInTheDocument();
+    });
+  },
+};
+
+export const PickingACategory: Story = {
+  play: async ({ canvas, userEvent, step, args }) => {
+    const body = within(document.body);
+
+    await step("Searching narrows the list", async () => {
+      await userEvent.click(canvas.getByTestId("category-trigger"));
+      await userEvent.type(await body.findByTestId("category-input"), "app.");
+      await waitFor(() => expect(body.getAllByRole("option")).toHaveLength(2));
+    });
+
+    await step("Picking one filters by it, and the list stays open for the next", async () => {
+      await userEvent.click(body.getByRole("option", { name: "app.auth" }));
+      await expect(args.onCategoryFilterChange).toHaveBeenCalledWith(
+        ["app.auth"],
+        expect.anything()
+      );
+      await expect(body.getByRole("listbox")).toBeInTheDocument();
     });
   },
 };
@@ -80,7 +166,7 @@ export const NoCategories: Story = {
   args: { categories: [] },
   play: async ({ canvas, step }) => {
     await step("Says there are none yet, at full strength", async () => {
-      const placeholder = canvas.getByTestId("category-input");
+      const placeholder = canvas.getByTestId("category-trigger");
       await expect(placeholder).toHaveTextContent("No categories yet");
       await expect(getComputedStyle(placeholder).opacity).toBe("1");
     });
@@ -94,6 +180,11 @@ export const SelectedFilters: Story = {
     levelFilter: new Set(["error", "fatal"] as const),
   },
   play: async ({ canvas, step }) => {
+    await step("The category button counts what is chosen", async () => {
+      const trigger = canvas.getByTestId("category-trigger");
+      await expect(trigger).toHaveTextContent("2 selected");
+      await expect(trigger).toHaveAccessibleName("Category 2 selected");
+    });
     await step("Each chip's remove button is named after its category", async () => {
       await expect(canvas.getByRole("button", { name: "Remove app.auth" })).toBeInTheDocument();
       // The root logger has no category.
@@ -124,10 +215,10 @@ export const ClearingAFilterKeepsFocus: Story = {
       await expect(args.onLevelFilterChange).toHaveBeenCalledWith(new Set());
       await expect(canvas.getByTestId("level-toggle-trace")).toHaveFocus();
     });
-    await step("Removing a chip moves focus to the category field", async () => {
+    await step("Removing a chip moves focus to the category button", async () => {
       await userEvent.click(canvas.getByRole("button", { name: "Remove app.auth" }));
       await expect(args.onCategoryFilterChange).toHaveBeenCalledWith([]);
-      await expect(canvas.getByTestId("category-input")).toHaveFocus();
+      await expect(canvas.getByTestId("category-trigger")).toHaveFocus();
     });
   },
 };
@@ -140,46 +231,27 @@ export const KeyboardFocusIsVisible: Story = {
       await expect(search).toHaveFocus();
       await expect(getComputedStyle(search).outlineStyle).toBe("solid");
     });
-    await step("The category field shows it on the box around it", async () => {
-      const category = canvas.getByTestId("category-input");
-      // Focused without a click, which would open the list of categories.
-      category.focus();
+    await step("So does the category button, reached with the keyboard", async () => {
+      await userEvent.tab({ shift: true });
+      const category = canvas.getByTestId("category-trigger");
       await expect(category).toHaveFocus();
-      const box = category.closest("[data-lt-input-box]") as HTMLElement;
-      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
+      await expect(getComputedStyle(category).outlineStyle).toBe("solid");
+    });
+    await step("And the search field in its list", async () => {
+      await userEvent.keyboard("{Enter}");
+      const field = await within(document.body).findByTestId("category-input");
+      await expect(field).toHaveFocus();
+      await expect(getComputedStyle(field).outlineStyle).toBe("solid");
     });
   },
 };
 
 export const TabMovesPastTheCategoryField: Story = {
   play: async ({ canvas, userEvent, step }) => {
-    await step("Tab goes from the category field to the search field", async () => {
-      canvas.getByTestId("category-input").focus();
+    await step("Tab goes from the category button to the search field", async () => {
+      canvas.getByTestId("category-trigger").focus();
       await userEvent.tab();
       await expect(canvas.getByTestId("search-input")).toHaveFocus();
-    });
-  },
-};
-
-// While the list is open Base UI hides the rest of the page from assistive
-// technology, as it does for every combobox whose field sits outside the list.
-// What the panel owes is that leaving the field ends that.
-export const TabClosesTheCategoryList: Story = {
-  play: async ({ canvas, userEvent, step }) => {
-    const input = canvas.getByTestId("category-input");
-
-    await step("The list opens", async () => {
-      await userEvent.click(input);
-      await within(document.body).findByRole("listbox");
-    });
-
-    await step("Tab closes it, and nothing is left hidden", async () => {
-      await userEvent.tab();
-      await expect(canvas.getByTestId("search-input")).toHaveFocus();
-      await waitFor(() =>
-        expect(within(document.body).queryByRole("listbox")).not.toBeInTheDocument()
-      );
-      await expect(canvas.getByTestId("search-input").closest('[aria-hidden="true"]')).toBeNull();
     });
   },
 };

@@ -32,6 +32,17 @@ export const ensurePluginStyles = (): void => {
   outline-offset: -2px;
 }
 
+/* A browser's own placeholder grey is under 4.5:1 on the panel. */
+[data-lt-input]::placeholder {
+  color: ${theme.colors.textMuted};
+  opacity: 1;
+}
+
+/* The option the arrow keys or the pointer are on. */
+[data-lt-popup] [data-highlighted] {
+  background: ${theme.colors.surfaceHover};
+}
+
 @media (hover: hover) {
   [data-lt-row][aria-expanded="false"]:hover {
     background: ${theme.colors.surfaceHover} !important;

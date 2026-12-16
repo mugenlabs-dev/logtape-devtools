@@ -21,6 +21,22 @@ const contrast = (first: string, second: string): number => {
 
 const { colors } = theme;
 
+/** What a see-through colour looks like on the surface under it. */
+const over = (top: string, alpha: number, under: string): string => {
+  const channel = (token: string, start: number) =>
+    Number.parseInt(token.slice(1).slice(start, start + 2), 16);
+  return `#${[0, 2, 4]
+    .map((start) =>
+      Math.round(channel(top, start) * alpha + channel(under, start) * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0")
+    )
+    .join("")}`;
+};
+
+/** A chosen category's chip, under the category button: toolbar.tsx tints the panel with 15% of this. */
+const chip = over(colors.borderFocus, 0.15, colors.background);
+
 /** The tint behind an expanded row and its detail, one for each level. */
 const levelTints = Object.fromEntries(
   Object.entries(colors.levels).map(([level, { bg }]) => [`levels.${level}.bg`, bg])
@@ -36,7 +52,9 @@ const rowSurfaces = {
 /** Each text colour of the panel, with every surface it is drawn on. */
 const text: Record<string, { color: string; on: Record<string, string> }> = {
   accent: { color: colors.accent, on: rowSurfaces },
+  accentHover: { color: colors.accentHover, on: { chip } },
   textDimmed: { color: colors.textDimmed, on: rowSurfaces },
+  // Also a field's placeholder, on the sidebar's fields and on the one in the category list.
   textMuted: {
     color: colors.textMuted,
     on: { background: colors.background, surface: colors.surface, ...levelTints },
@@ -62,6 +80,8 @@ const shapes: Record<string, { color: string; on: Record<string, string> }> = {
     color: colors.borderInput,
     on: { background: colors.background, surface: colors.surface },
   },
+  // The cross that removes a chip.
+  textMuted: { color: colors.textMuted, on: { chip } },
 };
 
 const pairsOf = (colours: typeof text) =>

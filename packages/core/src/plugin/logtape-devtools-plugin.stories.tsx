@@ -112,10 +112,13 @@ export const ClearKeepsCategoryFilter: Story = {
   name: "Clear Keeps Category Filter Visible",
   play: async ({ canvas, userEvent, step }) => {
     await step("Select a category", async () => {
-      await userEvent.type(canvas.getByTestId("category-input"), "lib.http");
       const body = within(document.body);
+      await userEvent.click(canvas.getByTestId("category-trigger"));
+      await userEvent.type(await body.findByTestId("category-input"), "lib.http");
       await userEvent.click(await body.findByRole("option", { name: "lib.http" }));
       await expect(canvas.getByTitle("Remove lib.http")).toBeInTheDocument();
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(body.queryByRole("option")).not.toBeInTheDocument());
     });
     await step("Clear keeps the active filter's chip", async () => {
       await userEvent.click(canvas.getByRole("button", { name: /Clear/u }));
@@ -127,7 +130,7 @@ export const ClearKeepsCategoryFilter: Story = {
     await step("The chip can still be removed, and focus stays in the panel", async () => {
       await userEvent.click(canvas.getByTitle("Remove lib.http"));
       await expect(canvas.queryByTitle("Remove lib.http")).not.toBeInTheDocument();
-      await expect(canvas.getByTestId("category-input")).toHaveFocus();
+      await expect(canvas.getByTestId("category-trigger")).toHaveFocus();
     });
   },
 };
@@ -259,12 +262,11 @@ export const RootCategory: Story = {
       await expect(within(row).getByText("(root)")).toBeInTheDocument();
     });
     await step("So does its category option", async () => {
-      await userEvent.click(canvas.getByTestId("category-input"));
+      await userEvent.click(canvas.getByTestId("category-trigger"));
       const body = within(document.body);
       await userEvent.click(await body.findByRole("option", { name: "(root)" }));
       await expect(canvas.getByRole("button", { name: "Remove (root)" })).toBeInTheDocument();
       await expect(canvas.getAllByTestId("log-row")).toHaveLength(1);
-      // While its list is open, Base UI hides the rest of the page from screen readers.
       await userEvent.keyboard("{Escape}");
       await waitFor(() => expect(body.queryByRole("option")).not.toBeInTheDocument());
     });

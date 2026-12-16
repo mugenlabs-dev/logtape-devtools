@@ -99,6 +99,14 @@ test.describe("Accessibility", () => {
     await expect(panel.getByTestId("log-list-empty")).toHaveText("No logs match the filters");
     expect(await axeFailures(panel)).toStrictEqual([]);
 
+    // The category list is drawn outside the panel, so it is checked on its own.
+    await clickInDevTools(page, "[data-testid='category-trigger']");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    expect(await axeFailures(page.locator("[data-lt-popup]"))).toStrictEqual([]);
+    expect(await axeFailures(panel)).toStrictEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+
     await clickInDevTools(page, "[data-testid='logtape-devtools-panel'] [aria-expanded='true']");
     await expect(panel.getByTitle("Expand sidebar")).toBeAttached();
     expect(await axeFailures(panel)).toStrictEqual([]);
@@ -114,12 +122,37 @@ test.describe("Accessibility", () => {
 
     await panel.getByTestId("level-toggle-fatal").focus();
     await page.keyboard.press("Tab");
-    await expect(panel.getByTestId("category-input")).toBeFocused();
+    await expect(panel.getByTestId("category-trigger")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(panel.getByTestId("search-input")).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(panel.getByRole("button", { name: "Hide controls" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(panel.getByTestId("log-row").first()).toBeFocused();
+  });
+
+  test("the category list opens from the keyboard, hides nothing, and Tab leaves it", async ({
+    page,
+  }) => {
+    await page.goto("./playground");
+    await waitForPlaygroundReady(page);
+    await openDevToolsPanel(page);
+    await emitAllLevels(page);
+    await waitForLogCount(page, 7);
+    const panel = page.getByTestId("logtape-devtools-panel");
+
+    await panel.getByTestId("category-trigger").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await expect(page.getByTestId("category-input")).toBeFocused();
+
+    // By role: Playwright leaves out what assistive technology cannot reach.
+    await expect(panel.getByRole("textbox", { name: "Search logs" })).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(panel.getByTestId("log-row").first()).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(panel.getByTestId("search-input")).toBeFocused();
   });
 });
