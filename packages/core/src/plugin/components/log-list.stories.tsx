@@ -56,6 +56,19 @@ export const Empty: Story = {
   },
 };
 
+export const EmptyBecauseOfFilters: Story = {
+  args: {
+    filtered: true,
+    records: [],
+  },
+  play: async ({ canvas, step }) => {
+    await step("Says the filters hide the logs, not that there are none", async () => {
+      await canvas.findByTestId("log-list-empty");
+      await expect(canvas.getByText("No logs match the filters")).toBeInTheDocument();
+    });
+  },
+};
+
 export const ManyLogs: Story = {
   args: {
     records: Array.from({ length: 50 }, (_, i) =>

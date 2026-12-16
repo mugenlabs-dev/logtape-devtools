@@ -32,7 +32,7 @@ export default defineConfig({
         extends: true,
         optimizeDeps: {
           exclude: ["react-dom/test-utils"],
-          include: ["@storybook/addon-vitest/internal/test-utils"],
+          include: ["@storybook/addon-vitest/internal/test-utils", "axe-core"],
         },
         plugins: [storybookTest({ configDir: "./packages/core/.storybook" })],
         test: {

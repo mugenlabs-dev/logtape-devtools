@@ -7,6 +7,8 @@ import { LogRow } from "./log-row";
 interface LogListProps {
   autoScroll: boolean;
   expandedId: string | null;
+  /** True when the store has logs and the filters hide them all. */
+  filtered?: boolean;
   onToggle: (id: string | null) => void;
   records: DevtoolsLogRecord[];
 }
@@ -29,11 +31,18 @@ const emptyStyle = {
 const containerStyle = {
   flex: 1,
   overflow: "auto",
+  overscrollBehavior: "contain",
   scrollbarColor: `${theme.colors.scrollbar} transparent`,
   scrollbarWidth: "thin",
 } as const;
 
-export const LogList = ({ records, expandedId, onToggle, autoScroll }: LogListProps) => {
+export const LogList = ({
+  records,
+  expandedId,
+  filtered = false,
+  onToggle,
+  autoScroll,
+}: LogListProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
 
@@ -77,7 +86,7 @@ export const LogList = ({ records, expandedId, onToggle, autoScroll }: LogListPr
   if (records.length === 0) {
     return (
       <div data-testid="log-list-empty" style={emptyStyle}>
-        No logs yet
+        {filtered ? "No logs match the filters" : "No logs yet"}
       </div>
     );
   }

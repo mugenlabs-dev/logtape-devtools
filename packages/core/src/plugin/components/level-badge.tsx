@@ -10,9 +10,13 @@ const LEVEL_LABELS: Record<LogLevel, string> = {
   warning: "WRN",
 };
 
+/** The three letters a level is shown as, in a row's badge and on its filter toggle. */
+export const getLevelLabel = (level: string): string =>
+  (LEVEL_LABELS as Record<string, string | undefined>)[level] ?? level.toUpperCase();
+
 export const LevelBadge = ({ level }: { level: LogLevel }) => {
   const colors = getLevelColors(level);
-  const label = (LEVEL_LABELS as Record<string, string | undefined>)[level] ?? level.toUpperCase();
+  const label = getLevelLabel(level);
 
   return (
     <span

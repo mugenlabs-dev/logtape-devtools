@@ -1,6 +1,6 @@
 import { memo, useCallback } from "react";
 import type { DevtoolsLogRecord } from "../../types";
-import { formatTime } from "../format";
+import { categoryLabel, formatTime } from "../format";
 import { ChevronRightIcon } from "../icons";
 import { getLevelColors, theme } from "../theme";
 import { LevelBadge } from "./level-badge";
@@ -21,7 +21,7 @@ const rowStyle = {
   gap: theme.spacing.lg,
   padding: `${theme.spacing.md} ${theme.spacing.xl}`,
   textAlign: "left",
-  transition: "background 0.1s, filter 0.1s",
+  transition: "background 0.1s",
   width: "100%",
 } as const;
 
@@ -82,6 +82,7 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
       <button
         aria-expanded={expanded}
         data-lt-interactive=""
+        data-lt-row=""
         data-testid="log-row"
         onClick={handleClick}
         style={{ ...rowStyle, background: expanded ? levelColors.bg : "transparent" }}
@@ -95,7 +96,7 @@ const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
 
         {/* Category */}
         <span data-testid="log-row-category" style={categoryStyle}>
-          {record.category.join(".")}
+          {categoryLabel(record.category.join("."))}
         </span>
 
         {/* Message */}

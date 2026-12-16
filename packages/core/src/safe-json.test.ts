@@ -22,6 +22,22 @@ describe("safeStringify", () => {
     expect((result.err.cause as Record<string, unknown>).message).toBe("root");
   });
 
+  it("keeps an Error's own fields and an AggregateError's errors", () => {
+    const err = Object.assign(new Error("boom"), { code: "ECONNRESET", retries: 3 });
+    const many = new AggregateError([new Error("first"), new Error("second")], "all failed");
+    const result = parse({ err, many }) as {
+      err: Record<string, unknown>;
+      many: { errors: { message: string }[]; message: string; name: string };
+    };
+
+    expect(result.err.code).toBe("ECONNRESET");
+    expect(result.err.retries).toBe(3);
+    expect(result.err.message).toBe("boom");
+    expect(result.many.name).toBe("AggregateError");
+    expect(result.many.message).toBe("all failed");
+    expect(result.many.errors.map((error) => error.message)).toStrictEqual(["first", "second"]);
+  });
+
   it("renders Map and Set contents", () => {
     const result = parse({ m: new Map([["a", 1]]), s: new Set([1, 2]) });
     expect(result).toStrictEqual({ m: [["a", 1]], s: [1, 2] });

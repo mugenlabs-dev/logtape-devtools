@@ -1,10 +1,12 @@
 import { Combobox } from "@base-ui/react/combobox";
 import { Popover } from "@base-ui/react/popover";
 import { Debouncer } from "@tanstack/pacer";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { LOG_LEVELS, type LogLevel } from "../../types";
+import { categoryLabel } from "../format";
 import { CheckIcon, PauseIcon, PlayIcon, Trash2Icon, XIcon } from "../icons";
 import { theme } from "../theme";
+import { getLevelLabel } from "./level-badge";
 
 interface ToolbarProps {
   categories: string[];
@@ -22,38 +24,8 @@ interface ToolbarProps {
   totalCount: number;
 }
 
-// Inject hover styles once (scoped via data attribute to avoid leaking)
-const HOVER_STYLE_ID = "logtape-devtools-hover";
-function useHoverStyles() {
-  useEffect(() => {
-    if (document.getElementById(HOVER_STYLE_ID)) {
-      return;
-    }
-    const style = document.createElement("style");
-    style.id = HOVER_STYLE_ID;
-    style.textContent = `
-      [data-lt-interactive]:hover {
-        filter: brightness(1.25);
-      }
-      [data-lt-interactive]:active {
-        filter: brightness(0.9);
-      }
-      [data-lt-interactive]:focus-visible,
-      [data-lt-input]:focus-visible {
-        outline: 2px solid ${theme.colors.accent};
-        outline-offset: 1px;
-      }
-      [data-lt-clear-btn]:hover {
-        color: ${theme.colors.textPrimary} !important;
-      }
-      [data-lt-chip-remove]:hover {
-        opacity: 1 !important;
-        color: ${theme.colors.white} !important;
-      }
-    `;
-    document.head.appendChild(style);
-  }, []);
-}
+/** The smallest a pointer target may be (WCAG 2.2, 2.5.8). */
+const MIN_TARGET = "24px";
 
 const buttonStyle = {
   background: theme.colors.surfaceHover,
@@ -63,8 +35,9 @@ const buttonStyle = {
   cursor: "pointer",
   fontFamily: theme.fontFamily.sans,
   fontSize: theme.fontSize.md,
+  minHeight: MIN_TARGET,
   padding: `${theme.spacing.sm} ${theme.spacing.lg}`,
-  transition: "filter 0.1s, background 0.1s, border-color 0.1s",
+  transition: "background 0.1s, border-color 0.1s",
   width: "100%",
 } as const;
 
@@ -75,10 +48,28 @@ const inputStyle = {
   color: theme.colors.textPrimary,
   fontFamily: theme.fontFamily.sans,
   fontSize: theme.fontSize.md,
-  outline: "none",
   padding: `${theme.spacing.sm} ${theme.spacing.lg}`,
   transition: "border-color 0.15s",
   width: "100%",
+} as const;
+
+const sectionHeaderStyle = {
+  alignItems: "center",
+  display: "flex",
+  justifyContent: "space-between",
+  minHeight: MIN_TARGET,
+} as const;
+
+const clearButtonStyle = {
+  background: "none",
+  border: "none",
+  color: theme.colors.textMuted,
+  cursor: "pointer",
+  fontSize: "9px",
+  minHeight: MIN_TARGET,
+  minWidth: MIN_TARGET,
+  padding: `0 ${theme.spacing.sm}`,
+  transition: "color 0.1s",
 } as const;
 
 const sectionLabelStyle = {
@@ -109,6 +100,7 @@ const LevelToggle = ({
     <button
       aria-pressed={pressed}
       data-lt-interactive=""
+      data-lt-level=""
       data-testid={`level-toggle-${level}`}
       onClick={handleClick}
       style={{
@@ -121,15 +113,16 @@ const LevelToggle = ({
         fontSize: theme.fontSize.sm,
         fontWeight: 600,
         lineHeight: 1,
+        minHeight: MIN_TARGET,
         minWidth: "30px",
         padding: "3px 0",
         textAlign: "center" as const,
-        transition: "all 0.15s",
+        transition: "background 0.15s, border-color 0.15s, color 0.15s",
       }}
       title={`Filter ${level} logs`}
       type="button"
     >
-      {level.slice(0, 3).toUpperCase()}
+      {getLevelLabel(level)}
     </button>
   );
 };
@@ -148,7 +141,28 @@ export const Toolbar = ({
   totalCount,
   filteredCount,
 }: ToolbarProps) => {
-  useHoverStyles();
+  const levelsLabelId = useId();
+  const levelGroupRef = useRef<HTMLDivElement>(null);
+  const categoryInputRef = useRef<HTMLInputElement>(null);
+  const categorySectionRef = useRef<HTMLDivElement>(null);
+  const restoreCategoryFocus = useRef(false);
+
+  useEffect(() => {
+    const section = categorySectionRef.current;
+    // Base UI keeps a hidden form input after the category field, and hands
+    // focus back to the field when it gets it. Left in the Tab order it traps
+    // the keyboard there: Tab never gets past the field.
+    section?.querySelector('input[aria-hidden="true"]')?.setAttribute("tabindex", "-1");
+
+    // Removing the last chip after Clear leaves no categories, so the field the
+    // focus moved to is replaced by the "No categories yet" box. Follow it there.
+    if (restoreCategoryFocus.current) {
+      restoreCategoryFocus.current = false;
+      if (!section?.contains(document.activeElement)) {
+        section?.querySelector<HTMLElement>("[data-lt-category-field]")?.focus();
+      }
+    }
+  });
 
   // The toolbar is the single source of truth for the search input; the parent
   // only ever receives the debounced value.
@@ -182,6 +196,28 @@ export const Toolbar = ({
     [levelFilter, onLevelFilterChange]
   );
 
+  // A "clear" button and a chip's remove button take themselves off the page.
+  // Focus moves to what they acted on, or it would fall back to the document.
+  const handleLevelClear = useCallback(() => {
+    levelGroupRef.current?.querySelector("button")?.focus();
+    onLevelFilterChange(new Set());
+  }, [onLevelFilterChange]);
+
+  const handleCategoryClear = useCallback(() => {
+    restoreCategoryFocus.current = true;
+    categoryInputRef.current?.focus();
+    onCategoryFilterChange([]);
+  }, [onCategoryFilterChange]);
+
+  const handleCategoryRemove = useCallback(
+    (category: string) => {
+      restoreCategoryFocus.current = true;
+      categoryInputRef.current?.focus();
+      onCategoryFilterChange(categoryFilter.filter((c) => c !== category));
+    },
+    [categoryFilter, onCategoryFilterChange]
+  );
+
   return (
     <div
       data-testid="toolbar"
@@ -193,6 +229,7 @@ export const Toolbar = ({
         height: "100%",
         minWidth: "200px",
         overflow: "auto",
+        overscrollBehavior: "contain",
         padding: `${theme.spacing.lg} ${theme.spacing.xl}`,
       }}
     >
@@ -215,6 +252,7 @@ export const Toolbar = ({
       <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
         <div style={sectionLabelStyle}>Actions</div>
         <button
+          data-lt-button=""
           data-lt-interactive=""
           onClick={paused ? onResume : onPause}
           style={{
@@ -232,6 +270,7 @@ export const Toolbar = ({
         </button>
 
         <button
+          data-lt-button=""
           data-lt-interactive=""
           onClick={onClear}
           style={buttonStyle}
@@ -245,23 +284,18 @@ export const Toolbar = ({
         </button>
       </div>
 
-      {/* Level filters */}
-      <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
-        <div style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
-          <div style={sectionLabelStyle}>Levels</div>
+      {/* Level filters. No gap: the header is as tall as its "clear" button. */}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={sectionHeaderStyle}>
+          <div id={levelsLabelId} style={sectionLabelStyle}>
+            Levels
+          </div>
           {levelFilter.size > 0 && (
             <button
               data-lt-clear-btn=""
-              onClick={() => onLevelFilterChange(new Set())}
-              style={{
-                background: "none",
-                border: "none",
-                color: theme.colors.textMuted,
-                cursor: "pointer",
-                fontSize: "9px",
-                padding: 0,
-                transition: "color 0.1s",
-              }}
+              data-lt-interactive=""
+              onClick={handleLevelClear}
+              style={clearButtonStyle}
               title="Show all levels"
               type="button"
             >
@@ -269,7 +303,11 @@ export const Toolbar = ({
             </button>
           )}
         </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings its own border and legend layout */}
         <div
+          aria-labelledby={levelsLabelId}
+          ref={levelGroupRef}
+          role="group"
           style={{
             display: "grid",
             gap: theme.spacing.xs,
@@ -289,22 +327,15 @@ export const Toolbar = ({
       </div>
 
       {/* Category filter (multi-select combobox) */}
-      <div style={{ display: "flex", flexDirection: "column", gap: theme.spacing.sm }}>
-        <div style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
+      <div ref={categorySectionRef} style={{ display: "flex", flexDirection: "column" }}>
+        <div style={sectionHeaderStyle}>
           <div style={sectionLabelStyle}>Category</div>
           {categoryFilter.length > 0 && (
             <button
               data-lt-clear-btn=""
-              onClick={() => onCategoryFilterChange([])}
-              style={{
-                background: "none",
-                border: "none",
-                color: theme.colors.textMuted,
-                cursor: "pointer",
-                fontSize: "9px",
-                padding: 0,
-                transition: "color 0.1s",
-              }}
+              data-lt-interactive=""
+              onClick={handleCategoryClear}
+              style={clearButtonStyle}
               title="Clear all categories"
               type="button"
             >
@@ -319,22 +350,21 @@ export const Toolbar = ({
               nativeButton={false}
               openOnHover
               render={
+                // Said in words, not by fading the text: at half opacity it is under 4.5:1.
                 <div
+                  data-lt-category-field=""
+                  data-lt-interactive=""
                   data-testid="category-input"
-                  style={{
-                    ...inputStyle,
-                    color: theme.colors.textMuted,
-                    cursor: "not-allowed",
-                    opacity: 0.5,
-                  }}
+                  style={{ ...inputStyle, color: theme.colors.textMuted, cursor: "default" }}
                 >
-                  Category…
+                  No categories yet
                 </div>
               }
             />
             <Popover.Portal>
               <Popover.Positioner sideOffset={6} style={{ zIndex: 999_999 }}>
                 <Popover.Popup
+                  data-lt-popup=""
                   style={{
                     background: theme.colors.surface,
                     border: `1px solid ${theme.colors.border}`,
@@ -355,11 +385,13 @@ export const Toolbar = ({
         ) : (
           <Combobox.Root
             items={categories}
+            itemToStringLabel={categoryLabel}
             multiple
             onValueChange={onCategoryFilterChange}
             value={categoryFilter}
           >
             <div
+              data-lt-input-box=""
               style={{
                 background: theme.colors.surface,
                 border: `1px solid ${theme.colors.borderInput}`,
@@ -384,37 +416,42 @@ export const Toolbar = ({
                     display: "inline-flex",
                     fontFamily: theme.fontFamily.mono,
                     fontSize: "9px",
-                    gap: "3px",
                     lineHeight: 1,
-                    padding: "1px 4px",
+                    paddingLeft: theme.spacing.sm,
                   }}
                 >
-                  {cat}
+                  {categoryLabel(cat)}
                   <button
+                    aria-label={`Remove ${categoryLabel(cat)}`}
                     data-lt-chip-remove=""
-                    onClick={() => onCategoryFilterChange(categoryFilter.filter((c) => c !== cat))}
+                    data-lt-interactive=""
+                    onClick={() => handleCategoryRemove(cat)}
                     style={{
+                      alignItems: "center",
                       background: "none",
                       border: "none",
                       color: theme.colors.textMuted,
                       cursor: "pointer",
-                      fontSize: "7px",
-                      lineHeight: 1,
+                      display: "inline-flex",
+                      height: MIN_TARGET,
+                      justifyContent: "center",
                       padding: 0,
-                      transition: "color 0.1s, opacity 0.1s",
+                      transition: "color 0.1s",
+                      width: MIN_TARGET,
                     }}
-                    title={`Remove ${cat}`}
+                    title={`Remove ${categoryLabel(cat)}`}
                     type="button"
                   >
-                    <XIcon size={7} />
+                    <XIcon size={9} />
                   </button>
                 </span>
               ))}
               <Combobox.Input
                 aria-label="Filter by category"
-                data-lt-input=""
+                data-lt-category-field=""
                 data-testid="category-input"
                 placeholder={categoryFilter.length === 0 ? "Category…" : ""}
+                ref={categoryInputRef}
                 style={{
                   background: "transparent",
                   border: "none",
@@ -423,6 +460,7 @@ export const Toolbar = ({
                   fontFamily: theme.fontFamily.sans,
                   fontSize: theme.fontSize.md,
                   minWidth: "40px",
+                  // The box around the chips and this input shows the focus ring.
                   outline: "none",
                   padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
                 }}
@@ -431,6 +469,7 @@ export const Toolbar = ({
             <Combobox.Portal>
               <Combobox.Positioner style={{ zIndex: 999_999 }}>
                 <Combobox.Popup
+                  data-lt-popup=""
                   style={{
                     background: theme.colors.surface,
                     border: `1px solid ${theme.colors.border}`,
@@ -462,7 +501,7 @@ export const Toolbar = ({
                         value={item}
                       >
                         <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {String(item)}
+                          {categoryLabel(String(item))}
                         </span>
                         <Combobox.ItemIndicator>
                           <CheckIcon color={theme.colors.accent} size={14} />
