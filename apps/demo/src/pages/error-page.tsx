@@ -24,7 +24,7 @@ export const ErrorPage = ({ error }: ErrorComponentProps) => {
         {error instanceof Error ? error.message : "An unexpected error occurred."}
       </p>
       <button
-        className="lt-control lt-control--accent-soft flex items-center gap-2 rounded-lg bg-accent/15 px-5 py-2.5 font-semibold text-accent-light text-sm"
+        className="lt-control lt-control--accent-soft flex items-center gap-2 rounded-lg bg-accent/15 px-5 py-2.5 font-semibold text-accent-text text-sm"
         onClick={() => router.invalidate()}
         onMouseEnter={start}
         onMouseLeave={stop}
@@ -40,7 +40,7 @@ export const ErrorPage = ({ error }: ErrorComponentProps) => {
 export const NotFoundPage = () => (
   <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-6 py-24 text-center">
     <div className="mb-6 flex size-16 items-center justify-center rounded-full bg-accent/15">
-      <Compass className="text-accent-light" size={28} />
+      <Compass className="text-accent-text" size={28} />
     </div>
     <h1 className="m-0 font-bold text-2xl text-text-primary">Page not found</h1>
     <p className="mt-3 text-sm text-text-muted">There is nothing at this address.</p>

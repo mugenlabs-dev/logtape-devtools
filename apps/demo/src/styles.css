@@ -22,12 +22,15 @@
    * M1 — one token table via light-dark() + color-scheme.
    * Keep current hex values for a no-shift first pass (OKLCH/color-mix optional later).
    */
-  --accent: light-dark(#4f46e5, #6366f1);
+  /* White text on the dark-theme accent needs 4.5:1, which #6366f1 misses by a hair. */
+  --accent: light-dark(#4f46e5, #5f61f0);
   --accent-light: light-dark(#6366f1, #818cf8);
   --accent-green: light-dark(#16a34a, #4ade80);
   /* Accent and green as text: 4.5:1 on every page surface in both themes. */
   --accent-text: light-dark(#4f46e5, #818cf8);
   --accent-green-text: light-dark(#166534, #4ade80);
+  /* Code blocks are dark in both themes. */
+  --code-green: #4ade80;
 
   --bg-primary: light-dark(#f8f8f8, #0a0a0a);
   --bg-secondary: light-dark(#fff, #111);
@@ -83,6 +86,7 @@ html[data-theme="dark"] {
   --color-accent-green: var(--accent-green);
   --color-accent-text: var(--accent-text);
   --color-accent-green-text: var(--accent-green-text);
+  --color-code-green: var(--code-green);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -263,8 +267,9 @@ select {
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
+  /* Darker, not lighter: the label is white. */
   .lt-control--filled:hover {
-    background-color: var(--accent-light);
+    background-color: color-mix(in srgb, var(--accent) 85%, black);
   }
 
   .lt-float--docs:hover {
@@ -273,7 +278,7 @@ select {
   }
 
   .lt-float--top:hover {
-    color: var(--accent-light);
+    color: var(--accent-text);
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
@@ -601,7 +606,7 @@ details.lt-accordion[open]::details-content {
 }
 
 .lt-prose a {
-  color: var(--accent-light);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

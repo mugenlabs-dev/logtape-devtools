@@ -132,7 +132,14 @@ export const CodeBlock = ({
       if (cancelled) {
         return;
       }
-      setHtml(hl.codeToHtml(trimmed, { lang, theme: "github-dark" }));
+      setHtml(
+        hl.codeToHtml(trimmed, {
+          // The theme's comment grey has 3.9:1 on the block; this one has 4.5:1 in both themes.
+          colorReplacements: { "#6a737d": "#8b949e" },
+          lang,
+          theme: "github-dark",
+        })
+      );
     };
     void load();
     return () => {

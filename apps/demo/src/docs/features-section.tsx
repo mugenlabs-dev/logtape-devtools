@@ -67,7 +67,7 @@ export const FeaturesSection = () => (
       {FEATURES.map((feature, index) => (
         <div className="feature-grid" key={feature.title}>
           <div className={index % 2 === 1 ? "lg:order-2" : ""}>
-            <div className="mb-2 inline-flex items-center gap-[0.4em] text-accent-light">
+            <div className="mb-2 inline-flex items-center gap-[0.4em] text-accent-text">
               <feature.icon className="lt-icon-cap" size={20} />
               <h2 className="m-0 font-semibold text-[17px] text-text-primary">{feature.title}</h2>
             </div>

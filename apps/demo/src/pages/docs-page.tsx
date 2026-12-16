@@ -149,7 +149,7 @@ const FloatingButtons = () => {
       {/* Scroll to documentation */}
       <div className="lt-float-wrap">
         <button
-          className={`lt-float lt-float--docs lt-cta inline-flex items-center gap-[0.4em] rounded-full border border-accent/30 bg-bg-primary/80 px-5 font-medium text-accent-light text-sm shadow-lg backdrop-blur-md ${
+          className={`lt-float lt-float--docs lt-cta inline-flex items-center gap-[0.4em] rounded-full border border-accent/30 bg-bg-primary/80 px-5 font-medium text-accent-text text-sm shadow-lg backdrop-blur-md ${
             showDocs ? "is-visible" : "is-hidden"
           }`}
           inert={!showDocs}
@@ -359,7 +359,7 @@ export const DocsPage = () => (
         </p>
         <ul className="space-y-2 text-sm text-text-muted leading-relaxed">
           <li className="flex gap-2">
-            <span className="text-accent-light">•</span>
+            <span className="text-accent-text">•</span>
             <span>
               <strong className="text-text-primary">
                 Stack capture auto-disables in production.
@@ -373,7 +373,7 @@ export const DocsPage = () => (
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-accent-light">•</span>
+            <span className="text-accent-text">•</span>
             <span>
               <strong className="text-text-primary">
                 Stack capture is skipped while no panel is open.
@@ -415,7 +415,7 @@ export const DocsPage = () => (
         <div className="space-y-8">
           {/* createLogTapeDevtools */}
           <div>
-            <h3 className="mb-2 font-mono font-semibold text-accent-light text-sm">
+            <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
               createLogTapeDevtools(options?)
             </h3>
             <p className="mb-3 text-sm text-text-muted">
@@ -435,7 +435,7 @@ export const DocsPage = () => (
                 </thead>
                 <tbody className="divide-y divide-border-primary">
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">sink?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">sink?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">
                       Omit&lt;DevtoolsSinkOptions, "store"&gt;
                     </td>
@@ -445,7 +445,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">plugin?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">plugin?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">
                       Omit&lt;LogTapeDevtoolsPluginOptions, "store"&gt;
                     </td>
@@ -455,7 +455,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">store?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">store?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
                     <td className="px-4 py-2 text-text-muted">defaultLogStore</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -469,7 +469,7 @@ export const DocsPage = () => (
 
           {/* createDevtoolsSink */}
           <div>
-            <h3 className="mb-2 font-mono font-semibold text-accent-light text-sm">
+            <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
               createDevtoolsSink(options?)
             </h3>
             <p className="mb-3 text-sm text-text-muted">
@@ -489,7 +489,7 @@ export const DocsPage = () => (
                 </thead>
                 <tbody className="divide-y divide-border-primary">
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">captureStackTrace?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">captureStackTrace?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
                     <td className="px-4 py-2 text-text-muted">true</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -503,7 +503,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">forceStackTrace?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">forceStackTrace?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
                     <td className="px-4 py-2 text-text-muted">false</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -514,7 +514,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">store?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">store?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
                     <td className="px-4 py-2 text-text-muted">defaultLogStore</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -528,7 +528,7 @@ export const DocsPage = () => (
 
           {/* createLogTapeDevtoolsPlugin */}
           <div>
-            <h3 className="mb-2 font-mono font-semibold text-accent-light text-sm">
+            <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
               createLogTapeDevtoolsPlugin(options?)
             </h3>
             <p className="mb-3 text-sm text-text-muted">
@@ -546,7 +546,7 @@ export const DocsPage = () => (
                 </thead>
                 <tbody className="divide-y divide-border-primary">
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">defaultOpen?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">defaultOpen?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">boolean</td>
                     <td className="px-4 py-2 text-text-muted">true</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -554,7 +554,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">name?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">name?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">string</td>
                     <td className="px-4 py-2 text-text-muted">"LogTape"</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -562,7 +562,7 @@ export const DocsPage = () => (
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">store?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">store?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">LogStore</td>
                     <td className="px-4 py-2 text-text-muted">shared default</td>
                     <td className="px-4 py-2 text-text-muted">
@@ -577,7 +577,7 @@ export const DocsPage = () => (
 
           {/* createLogStore / defaultLogStore */}
           <div>
-            <h3 className="mb-2 font-mono font-semibold text-accent-light text-sm">
+            <h3 className="mb-2 font-mono font-semibold text-accent-text text-sm">
               createLogStore(options?)
             </h3>
             <p className="mb-3 text-sm text-text-muted">
@@ -598,7 +598,7 @@ export const DocsPage = () => (
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="px-4 py-2 font-mono text-accent-light">maxRecords?</td>
+                    <td className="px-4 py-2 font-mono text-accent-text">maxRecords?</td>
                     <td className="px-4 py-2 font-mono text-text-muted">number</td>
                     <td className="px-4 py-2 text-text-muted">1000</td>
                     <td className="px-4 py-2 text-text-muted">
