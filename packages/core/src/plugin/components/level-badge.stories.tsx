@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
-import { theme } from "../theme";
+import { palettes, theme } from "../theme";
 import { LevelBadge } from "./level-badge";
 
 const meta: Meta<typeof LevelBadge> = {
   component: LevelBadge,
   decorators: [
     (Story) => (
-      <div style={{ background: theme.colors.background, padding: "20px" }}>
+      <div style={{ background: theme.colors.background, display: "flex", height: "24px" }}>
         <Story />
       </div>
     ),
@@ -68,6 +68,12 @@ export const Fatal: Story = {
   play: async ({ canvas, step }) => {
     await step("Verify fatal badge", async () => {
       await expect(canvas.getByText("FTL")).toBeInTheDocument();
+    });
+    await step("Fatal is drawn solid, the two colours of its tone swapped", async () => {
+      await expect(canvas.getByText("FTL")).toHaveStyle({
+        backgroundColor: palettes.dark.tone.darkRed.color,
+        color: palettes.dark.tone.darkRed.bg,
+      });
     });
   },
 };

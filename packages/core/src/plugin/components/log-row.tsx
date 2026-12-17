@@ -1,36 +1,39 @@
-import { memo, useCallback, useId } from "react";
+import { memo, useCallback } from "react";
 import type { DevtoolsLogRecord } from "../../types";
 import { categoryLabel, formatTime } from "../format";
-import { ChevronRightIcon } from "../icons";
-import { getLevelColors, theme } from "../theme";
+import { MIN_TARGET, theme } from "../theme";
 import { LevelBadge } from "./level-badge";
-import { LogDetail } from "./log-detail";
 
 interface LogRowProps {
-  expanded: boolean;
+  /** The id of the detail pane, which this row opens. */
+  detailId: string;
   onToggle: (id: string | null) => void;
   record: DevtoolsLogRecord;
+  /** Whether the detail pane shows this row's record. */
+  selected: boolean;
 }
 
 const rowStyle = {
   alignItems: "center",
   border: "none",
   borderBottom: `1px solid ${theme.colors.border}`,
+  color: theme.colors.textPrimary,
   cursor: "pointer",
   display: "flex",
+  fontFamily: theme.fontFamily.mono,
+  fontSize: theme.fontSize.base,
   gap: theme.spacing.lg,
+  minHeight: MIN_TARGET,
   overflow: "hidden",
-  padding: `${theme.spacing.md} ${theme.spacing.xl}`,
+  padding: `0 ${theme.spacing.xl} 0 0`,
   textAlign: "left",
   transition: "background 0.1s",
   width: "100%",
 } as const;
 
 const timestampStyle = {
-  color: theme.colors.textDimmed,
+  color: theme.colors.textSecondary,
   flexShrink: 0,
-  fontFamily: theme.fontFamily.mono,
-  fontSize: theme.fontSize.md,
 } as const;
 
 // In a narrow panel the caller gives way first, then the category. The message
@@ -38,8 +41,6 @@ const timestampStyle = {
 const categoryStyle = {
   color: theme.colors.accent,
   flexShrink: 1,
-  fontFamily: theme.fontFamily.mono,
-  fontSize: theme.fontSize.md,
   maxWidth: "180px",
   minWidth: "3ch",
   overflow: "hidden",
@@ -48,9 +49,7 @@ const categoryStyle = {
 } as const;
 
 const messageStyle = {
-  color: theme.colors.textPrimary,
   flex: "1 1 0",
-  fontSize: theme.fontSize.base,
   minWidth: "12ch",
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -58,11 +57,10 @@ const messageStyle = {
 } as const;
 
 const callerStyle = {
-  color: theme.colors.textDimmed,
+  color: theme.colors.textSecondary,
   // Far above the category's 1, so the caller takes nearly all of the squeeze.
   flexShrink: 1000,
-  fontFamily: theme.fontFamily.mono,
-  fontSize: theme.fontSize.sm,
+  fontSize: theme.fontSize.md,
   maxWidth: "200px",
   minWidth: 0,
   overflow: "hidden",
@@ -70,67 +68,48 @@ const callerStyle = {
   whiteSpace: "nowrap",
 } as const;
 
-const chevronStyle = {
-  color: theme.colors.textDimmed,
-  display: "flex",
-  flexShrink: 0,
-  transition: "transform 0.15s",
-} as const;
-
-const LogRowComponent = ({ record, expanded, onToggle }: LogRowProps) => {
-  const levelColors = getLevelColors(record.level);
-  const detailId = useId();
-
+const LogRowComponent = ({ detailId, record, selected, onToggle }: LogRowProps) => {
   const handleClick = useCallback(() => {
-    onToggle(expanded ? null : record.id);
-  }, [expanded, onToggle, record.id]);
+    onToggle(selected ? null : record.id);
+  }, [selected, onToggle, record.id]);
 
   return (
-    <div>
-      <button
-        // The detail only exists while the row is open, so only then is there an id to name.
-        aria-controls={expanded ? detailId : undefined}
-        aria-expanded={expanded}
-        data-lt-interactive=""
-        data-lt-row=""
-        data-testid="log-row"
-        onClick={handleClick}
-        style={{ ...rowStyle, background: expanded ? levelColors.bg : "transparent" }}
-        type="button"
-      >
-        {/* Timestamp */}
-        <span data-lt-time="" data-testid="log-row-time" style={timestampStyle}>
-          {formatTime(record.timestamp)}
+    <button
+      // The detail pane only exists while a row is open, so only then is there an id to name.
+      aria-controls={selected ? detailId : undefined}
+      aria-expanded={selected}
+      data-lt-interactive=""
+      data-lt-record={record.id}
+      data-lt-row=""
+      data-testid="log-row"
+      onClick={handleClick}
+      style={{
+        ...rowStyle,
+        background: selected ? theme.colors.surfaceSelected : "transparent",
+      }}
+      type="button"
+    >
+      <LevelBadge level={record.level} />
+
+      <span data-lt-time="" data-testid="log-row-time" style={timestampStyle}>
+        {formatTime(record.timestamp)}
+      </span>
+
+      <span data-testid="log-row-category" style={categoryStyle}>
+        {categoryLabel(record.category.join("."))}
+      </span>
+
+      <span data-testid="log-row-message" style={messageStyle}>
+        {record.messageText}
+      </span>
+
+      {/* Caller (right-aligned) */}
+      {record.caller ? (
+        <span data-lt-caller="" data-testid="log-row-caller" style={callerStyle}>
+          {record.caller}
         </span>
-
-        {/* Level badge */}
-        <LevelBadge level={record.level} />
-
-        {/* Category */}
-        <span data-testid="log-row-category" style={categoryStyle}>
-          {categoryLabel(record.category.join("."))}
-        </span>
-
-        {/* Message */}
-        <span data-testid="log-row-message" style={messageStyle}>
-          {record.messageText}
-        </span>
-
-        {/* Caller (right-aligned) */}
-        {record.caller ? (
-          <span data-lt-caller="" data-testid="log-row-caller" style={callerStyle}>
-            {record.caller}
-          </span>
-        ) : null}
-
-        {/* Expand indicator */}
-        <span style={{ ...chevronStyle, transform: expanded ? "rotate(90deg)" : "rotate(0deg)" }}>
-          <ChevronRightIcon size={12} />
-        </span>
-      </button>
-
-      {expanded ? <LogDetail id={detailId} record={record} /> : null}
-    </div>
+      ) : null}
+    </button>
   );
 };
 

@@ -66,25 +66,10 @@ export const ChevronDownIcon = (props: IconProps) => (
   </Svg>
 );
 
-export const ChevronRightIcon = (props: IconProps) => (
+export const SearchIcon = (props: IconProps) => (
   <Svg {...props}>
-    <path d="m9 18 6-6-6-6" />
-  </Svg>
-);
-
-export const PanelLeftCloseIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect height={18} rx={2} width={18} x={3} y={3} />
-    <path d="M9 3v18" />
-    <path d="m16 15-3-3 3-3" />
-  </Svg>
-);
-
-export const PanelLeftOpenIcon = (props: IconProps) => (
-  <Svg {...props}>
-    <rect height={18} rx={2} width={18} x={3} y={3} />
-    <path d="M9 3v18" />
-    <path d="m14 9 3 3-3 3" />
+    <path d="m21 21-4.34-4.34" />
+    <circle cx={11} cy={11} r={8} />
   </Svg>
 );
 

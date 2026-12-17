@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, waitFor, within } from "storybook/test";
-import { theme } from "../theme";
+import { palettes, theme } from "../theme";
 import { Toolbar } from "./toolbar";
 
 const meta: Meta<typeof Toolbar> = {
@@ -8,6 +8,7 @@ const meta: Meta<typeof Toolbar> = {
     categories: ["app", "app.auth", "app.db", "lib.http"],
     categoryFilter: [],
     filteredCount: 5,
+    levelCounts: { debug: 1, error: 1, fatal: 0, info: 2, trace: 0, warning: 1 },
     levelFilter: new Set(),
     onCategoryFilterChange: fn(),
     onClear: fn(),
@@ -16,13 +17,22 @@ const meta: Meta<typeof Toolbar> = {
     onResume: fn(),
     onSearchTextChange: fn(),
     paused: false,
+    themeName: "dark",
     totalCount: 5,
   },
   component: Toolbar,
   decorators: [
     (Story) => (
       // Stands in for the panel's root, which the panel's stylesheet is scoped to.
-      <div data-lt-root="" style={{ background: theme.colors.background, width: "200px" }}>
+      <div
+        data-lt-root=""
+        style={{
+          background: theme.colors.background,
+          color: theme.colors.textPrimary,
+          fontFamily: theme.fontFamily.sans,
+          fontSize: theme.fontSize.base,
+        }}
+      >
         <Story />
       </div>
     ),
@@ -39,8 +49,30 @@ export const Default: Story = {
       await canvas.findByTestId("toolbar");
       await expect(canvas.getByRole("button", { name: /Pause/u })).toBeInTheDocument();
       await expect(canvas.getByRole("button", { name: /Clear/u })).toBeInTheDocument();
-      await expect(canvas.getByText("5")).toBeInTheDocument();
-      await expect(canvas.getByText("logs")).toBeInTheDocument();
+      await expect(canvas.getByTestId("log-count")).toHaveTextContent("5 logs");
+    });
+    await step("The panel is named the way TanStack's devtools are", async () => {
+      await expect(canvas.getByText("LOGTAPE")).toBeInTheDocument();
+      await expect(canvas.getByText("DevTools")).toBeInTheDocument();
+    });
+    await step("In a toolbar this wide, the levels are named in full", async () => {
+      await expect(canvas.getByText("LOGTAPE")).toBeVisible();
+      await expect(canvas.getByText("Info")).toBeVisible();
+      await expect(canvas.getByText("INF")).not.toBeVisible();
+    });
+    await step("Each level says how many logs it has", async () => {
+      await expect(canvas.getByTestId("level-count-info")).toHaveTextContent("2");
+      await expect(canvas.getByTestId("level-count-fatal")).toHaveTextContent("0");
+      await expect(canvas.getByTestId("level-toggle-info")).toHaveAccessibleName("Info 2");
+    });
+  },
+};
+
+export const FilteredCount: Story = {
+  args: { filteredCount: 2 },
+  play: async ({ canvas, step }) => {
+    await step("Says how many of the logs are shown", async () => {
+      await expect(canvas.getByTestId("log-count")).toHaveTextContent("2 / 5 logs");
     });
   },
 };
@@ -102,12 +134,16 @@ export const CategoryListOpen: Story = {
       const option = body.getByRole("option", { name: "app" });
       await waitFor(() => expect(option).toHaveAttribute("data-highlighted"));
       // The background fades in over 0.1s.
-      await waitFor(() => expect(getComputedStyle(option).backgroundColor).toBe("rgb(42, 42, 42)"));
+      await waitFor(() =>
+        expect(option).toHaveStyle({ backgroundColor: palettes.dark.surfaceHover })
+      );
     });
 
     await step("The placeholder is as readable as the labels", async () => {
       const field = body.getByTestId("category-input");
-      await expect(getComputedStyle(field, "::placeholder").color).toBe("rgb(153, 153, 153)");
+      await expect(getComputedStyle(field, "::placeholder").color).toBe(
+        getComputedStyle(canvas.getByTestId("log-count")).color
+      );
     });
   },
 };
@@ -193,14 +229,26 @@ export const SelectedFilters: Story = {
     });
     await step("The level toggles are a named group", async () => {
       const group = canvas.getByRole("group", { name: "Levels" });
-      await expect(within(group).getByRole("button", { name: "ERR" })).toHaveAttribute(
+      await expect(within(group).getByRole("button", { name: "Error 1" })).toHaveAttribute(
         "aria-pressed",
         "true"
       );
-      await expect(within(group).getByRole("button", { name: "DBG" })).toHaveAttribute(
+      await expect(within(group).getByRole("button", { name: "Debug 1" })).toHaveAttribute(
         "aria-pressed",
         "false"
       );
+    });
+    await step("A picked level takes the colours of its tone", async () => {
+      const { bg, color } = palettes.dark.tone.red;
+      await expect(canvas.getByTestId("level-toggle-error")).toHaveStyle({
+        backgroundColor: bg,
+        color,
+      });
+      // Its count swaps them, so it still stands out from the pill.
+      await expect(canvas.getByTestId("level-count-error")).toHaveStyle({
+        backgroundColor: color,
+        color: bg,
+      });
     });
   },
 };
@@ -226,11 +274,12 @@ export const ClearingAFilterKeepsFocus: Story = {
 
 export const KeyboardFocusIsVisible: Story = {
   play: async ({ canvas, userEvent, step }) => {
-    await step("The search field shows a focus ring", async () => {
+    await step("The box around the search field shows a focus ring", async () => {
       const search = canvas.getByTestId("search-input");
       await userEvent.click(search);
       await expect(search).toHaveFocus();
-      await expect(getComputedStyle(search).outlineStyle).toBe("solid");
+      const box = search.closest("[data-lt-input-box]") as HTMLElement;
+      await expect(getComputedStyle(box).outlineStyle).toBe("solid");
     });
     await step("So does the category button, reached with the keyboard", async () => {
       await userEvent.tab();
@@ -255,10 +304,9 @@ export const TabMovesPastTheCategoryField: Story = {
       await userEvent.tab();
       await expect(category).toHaveFocus();
     });
-    await step("And on past it, the last control in the toolbar", async () => {
+    await step("And on past it, to the next control", async () => {
       await userEvent.tab();
-      await expect(category).not.toHaveFocus();
-      await expect(canvas.getByTestId("toolbar").contains(document.activeElement)).toBe(false);
+      await expect(canvas.getByRole("button", { name: "Pause" })).toHaveFocus();
     });
     await step("Shift+Tab comes back through it to the search field", async () => {
       category.focus();
@@ -268,28 +316,51 @@ export const TabMovesPastTheCategoryField: Story = {
   },
 };
 
-/** The height TanStack DevTools 0.10 gives a plugin's panel when the shell is at its default size. */
-const SHELL_PANEL_HEIGHT = "272px";
+export const FitsOnTwoRows: Story = {
+  args: { categoryFilter: ["app.auth"], filteredCount: 2, levelFilter: new Set(["error"]) },
+  play: async ({ canvas, step }) => {
+    await step("A picked category is listed after the field, on its row", async () => {
+      const search = canvas.getByTestId("search-input").getBoundingClientRect();
+      const trigger = canvas.getByTestId("category-trigger").getBoundingClientRect();
+      const chip = canvas.getByRole("button", { name: "Remove app.auth" }).getBoundingClientRect();
+      await expect(chip.left).toBeGreaterThan(trigger.right);
+      await expect(chip.top).toBeLessThan(search.bottom);
+      await expect(chip.bottom).toBeGreaterThan(search.top);
+    });
+    await step("With filters set the toolbar is still two rows", async () => {
+      await expect(canvas.getByTestId("toolbar").clientHeight).toBeLessThanOrEqual(80);
+    });
+  },
+};
 
-export const FitsTheDevtoolsShell: Story = {
+export const NarrowToolbar: Story = {
   args: { categoryFilter: ["app.auth"], filteredCount: 2, levelFilter: new Set(["error"]) },
   decorators: [
     (Story) => (
-      <div style={{ height: SHELL_PANEL_HEIGHT }}>
+      <div style={{ width: "360px" }}>
         <Story />
       </div>
     ),
   ],
   play: async ({ canvas, step }) => {
-    await step("Every control is in view without scrolling, with filters set", async () => {
-      const toolbar = canvas.getByTestId("toolbar");
-      await expect(toolbar.clientHeight).toBe(Number.parseInt(SHELL_PANEL_HEIGHT, 10));
-      await expect(toolbar.scrollHeight).toBeLessThanOrEqual(toolbar.clientHeight);
+    await step("The panel's name is left out, and the levels' names are short", async () => {
+      await expect(canvas.getByText("LOGTAPE")).not.toBeVisible();
+      await expect(canvas.getByText("Error")).not.toBeVisible();
+      await expect(canvas.getByTestId("level-toggle-error")).toHaveAccessibleName("ERR 1");
     });
-    await step("The picked category is listed last, under the search field", async () => {
-      const search = canvas.getByTestId("search-input").getBoundingClientRect();
-      const chip = canvas.getByRole("button", { name: "Remove app.auth" }).getBoundingClientRect();
-      await expect(chip.top).toBeGreaterThan(search.bottom);
+    await step("Pause and Clear are their icons, and keep their names", async () => {
+      const pause = canvas.getByRole("button", { name: "Pause" });
+      await expect(pause.getBoundingClientRect().width).toBeLessThan(40);
+      await expect(pause.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+      await expect(canvas.getByRole("button", { name: "Clear" })).toBeVisible();
+    });
+    await step("The rows wrap, and nothing is cut off", async () => {
+      const toolbar = canvas.getByTestId("toolbar");
+      const { right } = toolbar.getBoundingClientRect();
+      await expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
+      for (const control of within(toolbar).getAllByRole("button")) {
+        await expect(control.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+      }
     });
   },
 };
@@ -300,6 +371,21 @@ export const PauseResume: Story = {
       const pauseBtn = canvas.getByRole("button", { name: /Pause/u });
       await userEvent.click(pauseBtn);
       await expect(args.onPause).toHaveBeenCalledTimes(1);
+    });
+  },
+};
+
+export const Paused: Story = {
+  args: { paused: true },
+  play: async ({ canvas, userEvent, step, args }) => {
+    await step("The button says so in the tone of a warning", async () => {
+      const resume = canvas.getByRole("button", { name: "Resume" });
+      await expect(resume).toHaveStyle({
+        backgroundColor: palettes.dark.tone.yellow.bg,
+        color: palettes.dark.tone.yellow.color,
+      });
+      await userEvent.click(resume);
+      await expect(args.onResume).toHaveBeenCalledTimes(1);
     });
   },
 };

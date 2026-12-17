@@ -23,21 +23,30 @@ test.describe("DevTools Panel", () => {
     );
   });
 
-  test("the sidebar fits the shell at its default height, with a category picked", async ({
+  test("the controls take two rows of the shell at its default height, with filters set", async ({
     page,
   }) => {
     await openDevToolsPanel(page);
     await emitAllLevels(page);
     await waitForLogCount(page, 7);
     const panel = page.getByTestId("logtape-devtools-panel");
+    // Every level picked is the widest the first row gets: it adds the "clear" button.
+    for (const level of ["trace", "debug", "info", "warning", "error", "fatal"]) {
+      await panel.getByTestId(`level-toggle-${level}`).click();
+    }
+    await expect(panel.getByTitle("Show all levels")).toBeVisible();
     await panel.getByTestId("category-trigger").click();
     await page.getByRole("listbox").getByRole("option").first().click();
     await page.keyboard.press("Escape");
     await expect(panel.getByRole("button", { name: /^Remove /u })).toBeVisible();
 
+    const heightOf = (testId: string) =>
+      panel.getByTestId(testId).evaluate((el) => el.getBoundingClientRect().height);
+    // Two rows of controls, and the rest of the panel is the list.
+    expect(await heightOf("toolbar")).toBeLessThanOrEqual(80);
+    expect(await heightOf("log-list")).toBeGreaterThan(await heightOf("toolbar"));
     // Nothing to scroll: every control is in view.
-    const toolbar = panel.getByTestId("toolbar");
-    const { clientHeight, scrollHeight } = await toolbar.evaluate((el) => ({
+    const { clientHeight, scrollHeight } = await panel.evaluate((el) => ({
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
     }));
@@ -81,19 +90,41 @@ test.describe("DevTools Panel", () => {
     await openDevToolsPanel(page);
     await emitAllLevels(page);
     await waitForLogCount(page, 7);
-    // The log count text lives inside the devtools shell and may report as
-    // hidden to Playwright. Check via DOM text content instead.
-    // The count and "logs" label are now in separate elements.
-    await page.waitForFunction(
-      () => {
-        const toolbar = document.querySelector("[data-testid='toolbar']");
-        if (!toolbar) {
-          return false;
-        }
-        const spans = toolbar.querySelectorAll("span");
-        return Array.from(spans).some((s) => /^\d+$/u.test(s.textContent?.trim() ?? ""));
-      },
-      { timeout: 5000 }
-    );
+    await expect(page.getByTestId("log-count")).toHaveText("7 logs");
+    await expect(page.getByTestId("level-count-error")).toHaveText("1");
+  });
+
+  test("the panel follows the theme of the devtools", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.addInitScript(() => {
+      localStorage.setItem("logtape-devtools:theme", "light");
+    });
+    await page.goto("./playground");
+    await waitForPlaygroundReady(page);
+    await openDevToolsPanel(page);
+    const panel = page.getByTestId("logtape-devtools-panel");
+    await expect(panel).toHaveAttribute("data-lt-theme", "light");
+    await expect(panel).toHaveCSS("background-color", "rgb(249, 250, 251)");
+  });
+
+  test("the panel changes with the theme picked in the devtools' settings", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("./playground");
+    await waitForPlaygroundReady(page);
+    await openDevToolsPanel(page);
+    const panel = page.getByTestId("logtape-devtools-panel");
+    await expect(panel).toHaveAttribute("data-lt-theme", "dark");
+
+    await page
+      .getByRole("button", { name: /settings/iu })
+      .first()
+      .click();
+    await page
+      .locator("select")
+      .filter({ has: page.locator("option", { hasText: "Light" }) })
+      .selectOption({ label: "Light" });
+    await page.getByRole("button", { exact: true, name: "Plugins" }).click();
+
+    await expect(panel).toHaveAttribute("data-lt-theme", "light");
   });
 });

@@ -31,6 +31,7 @@ Do not replace a requested test with a weaker one.
 The panel must pass WCAG 2 AA, and three tests hold it there: the axe check that ends every story (`packages/core/.storybook/accessibility.ts`), the contrast test of the theme's colours (`packages/core/src/plugin/theme.test.ts`), and `e2e/accessibility.test.ts`. CONTRIBUTING.md has the details.
 
 - A new state of the panel needs a story that ends in that state. A state with no story is not checked.
+- The panel has a dark and a light palette (`packages/core/src/plugin/theme.ts`). A colour is added to both, and the story check and `theme.test.ts` run in both.
 - A new text colour, or an existing one on a new surface, needs a line in `theme.test.ts`. So does a shape that marks a control out without text (a field's outline).
 - Fix the panel when one of these fails. Do not narrow the rules, skip a story, or loosen a ratio to get a pass.
 

@@ -44,6 +44,7 @@ export const withPluginContainer: Decorator = (Story) => (
       background: theme.colors.background,
       color: theme.colors.textPrimary,
       fontFamily: theme.fontFamily.sans,
+      fontSize: theme.fontSize.base,
       height: "500px",
       width: "100%",
     }}

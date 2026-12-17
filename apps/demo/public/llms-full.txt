@@ -15,10 +15,11 @@ Filter, search, and inspect structured logs in real time — without leaving the
 ## Features
 
 - **Live log streaming** — see logs as they happen
-- **Level filtering** — toggle trace, debug, info, warning, error, fatal
+- **Level filtering** — toggle trace, debug, info, warning, error, fatal, each with a count of its logs
 - **Category search** — filter by logger category
-- **Structured inspection** — expand logs to view properties and source location
+- **Structured inspection** — open a log beside the list to view its properties and source location
 - **Pause & resume** — freeze the log stream to inspect entries
+- **Light and dark** — the panel follows the theme of TanStack DevTools
 - **Bounded memory** — a ring buffer keeps a fixed number of records
 - **Cheap when closed** — notifications are batched, the list is virtualized, and stack capture is skipped while no panel is subscribed
 

@@ -12,10 +12,11 @@ describe("LogDetail", () => {
   it("builds a record's JSON once across remounts", () => {
     const record = makeRecord({ level: "info", properties: { userId: 42 } });
 
-    const first = renderToString(<LogDetail record={record} />);
-    const second = renderToString(<LogDetail record={record} />);
+    const first = renderToString(<LogDetail onClose={() => undefined} record={record} />);
+    const second = renderToString(<LogDetail onClose={() => undefined} record={record} />);
 
-    expect(first).toContain("&quot;userId&quot;: 42");
+    expect(first).toContain("&quot;userId&quot;");
+    expect(first).toContain(">42<");
     expect(second).toBe(first);
     expect(safeStringify).toHaveBeenCalledTimes(1);
   });

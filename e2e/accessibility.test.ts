@@ -69,46 +69,66 @@ for (const theme of ["dark", "light"] as const) {
 }
 
 // The stories check every state of the panel on its own. This checks the panel where it
-// runs: inside the devtools, on a page with its own styles.
-test.describe("Accessibility", () => {
-  test("the open panel passes axe with logs, an open row, filters and no controls", async ({
-    page,
-  }) => {
-    await page.goto("./playground");
-    await waitForPlaygroundReady(page);
-    await openDevToolsPanel(page);
-    await emitAllLevels(page);
-    await waitForLogCount(page, 7);
-    await page.evaluate(axe.source);
-    const panel = page.getByTestId("logtape-devtools-panel");
+// runs: inside the devtools, on a page with its own styles, in the theme the devtools are in.
+for (const theme of ["dark", "light"] as const) {
+  test.describe(`Panel accessibility in the ${theme} theme`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.addInitScript((value) => {
+        localStorage.setItem("logtape-devtools:theme", value);
+      }, theme);
+    });
 
-    expect(await axeFailures(panel)).toStrictEqual([]);
+    test("the open panel passes axe with logs, an open record, filters and a pause", async ({
+      page,
+    }) => {
+      await page.goto("./playground");
+      await waitForPlaygroundReady(page);
+      await openDevToolsPanel(page);
+      await emitAllLevels(page);
+      await waitForLogCount(page, 7);
+      await page.evaluate(axe.source);
+      const panel = page.getByTestId("logtape-devtools-panel");
+      // The panel is drawn in the theme of the devtools around it.
+      await expect(panel).toHaveAttribute("data-lt-theme", theme);
 
-    await clickInDevTools(page, "[data-testid='log-row']");
-    await expect(panel.getByTestId("log-detail")).toBeAttached();
-    expect(await axeFailures(panel)).toStrictEqual([]);
+      expect(await axeFailures(panel)).toStrictEqual([]);
 
-    await clickInDevTools(page, "[data-testid='level-toggle-error']");
-    await waitForLogCount(page, 1);
-    expect(await axeFailures(panel)).toStrictEqual([]);
+      await clickInDevTools(page, "[data-testid='log-row']");
+      await expect(panel.getByTestId("log-detail")).toBeAttached();
+      expect(await axeFailures(panel)).toStrictEqual([]);
 
-    await fillInDevTools(page, "[data-testid='search-input']", "no-log-says-this");
-    await expect(panel.getByTestId("log-list-empty")).toHaveText("No logs match the filters");
-    expect(await axeFailures(panel)).toStrictEqual([]);
+      // The open record is not an error, so the filter takes its pane away with its row.
+      await clickInDevTools(page, "[data-testid='level-toggle-error']");
+      await waitForLogCount(page, 1);
+      await expect(panel.getByTestId("log-detail")).not.toBeAttached();
+      expect(await axeFailures(panel)).toStrictEqual([]);
 
-    // The category list is drawn outside the panel, so it is checked on its own.
-    await clickInDevTools(page, "[data-testid='category-trigger']");
-    await expect(page.getByRole("listbox")).toBeVisible();
-    expect(await axeFailures(page.locator("[data-lt-popup]"))).toStrictEqual([]);
-    expect(await axeFailures(panel)).toStrictEqual([]);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("listbox")).toBeHidden();
+      await clickInDevTools(page, "[data-testid='log-row']");
+      await expect(panel.getByTestId("log-detail-level")).toHaveText("error");
+      expect(await axeFailures(panel)).toStrictEqual([]);
 
-    await clickInDevTools(page, "[data-testid='logtape-devtools-panel'] [aria-expanded='true']");
-    await expect(panel.getByTitle("Expand sidebar")).toBeAttached();
-    expect(await axeFailures(panel)).toStrictEqual([]);
+      await fillInDevTools(page, "[data-testid='search-input']", "no-log-says-this");
+      await expect(panel.getByTestId("log-list-empty")).toHaveText("No logs match the filters");
+      expect(await axeFailures(panel)).toStrictEqual([]);
+
+      // The category list is drawn outside the panel, so it is checked on its own.
+      await clickInDevTools(page, "[data-testid='category-trigger']");
+      await expect(page.getByRole("listbox")).toBeVisible();
+      await expect(page.locator("[data-lt-popup]")).toHaveAttribute("data-lt-theme", theme);
+      expect(await axeFailures(page.locator("[data-lt-popup]"))).toStrictEqual([]);
+      expect(await axeFailures(panel)).toStrictEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("listbox")).toBeHidden();
+
+      await clickInDevTools(page, "button[title='Pause live updates']");
+      await expect(panel.getByRole("button", { name: "Resume" })).toBeAttached();
+      expect(await axeFailures(panel)).toStrictEqual([]);
+    });
   });
+}
 
+test.describe("Accessibility", () => {
   test("Tab moves through the panel and past the category button", async ({ page }) => {
     await page.goto("./playground");
     await waitForPlaygroundReady(page);
@@ -123,7 +143,9 @@ test.describe("Accessibility", () => {
     await page.keyboard.press("Tab");
     await expect(panel.getByTestId("category-trigger")).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(panel.getByRole("button", { name: "Hide controls" })).toBeFocused();
+    await expect(panel.getByRole("button", { name: "Pause" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("button", { exact: true, name: "Clear" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(panel.getByTestId("log-row").first()).toBeFocused();
   });
@@ -150,6 +172,6 @@ test.describe("Accessibility", () => {
 
     await page.keyboard.press("Tab");
     await expect(page.getByRole("listbox")).toBeHidden();
-    await expect(panel.getByRole("button", { name: "Hide controls" })).toBeFocused();
+    await expect(panel.getByRole("button", { name: "Pause" })).toBeFocused();
   });
 });
