@@ -9,6 +9,21 @@ export const SITE_CHANGES: SiteChange[] = [
     date: "2026-12-17",
     items: [
       {
+        tag: "Design",
+        text: "The feature illustrations on the home page are redrawn in the panel's new look: rows that start with their level, levels with a count of their logs, and a log that opens beside the list.",
+      },
+      {
+        tag: "Docs",
+        text: "The package changelog lists 0.5.0.",
+      },
+    ],
+    prs: [59],
+    title: "Illustrations in the panel's new look",
+  },
+  {
+    date: "2026-12-17",
+    items: [
+      {
         tag: "Playground",
         text: "The panel has a new look, after TanStack Query's devtools: the levels are in a row on top, each with a count of its logs, and a log you click opens beside the list.",
       },
