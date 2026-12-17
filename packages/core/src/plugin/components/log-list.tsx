@@ -6,6 +6,9 @@ import { LogRow } from "./log-row";
 
 interface LogListProps {
   autoScroll: boolean;
+  /** The id of the detail pane, for the row that opens it to name. */
+  detailId: string;
+  /** The record the detail pane shows. */
   expandedId: string | null;
   /** True when the store has logs and the filters hide them all. */
   filtered?: boolean;
@@ -13,15 +16,15 @@ interface LogListProps {
   records: DevtoolsLogRecord[];
 }
 
-/** Collapsed row height — rows are measured after mount, this is only the seed. */
-const ESTIMATED_ROW_HEIGHT = 28;
+/** Row height — rows are measured after mount, this is only the seed. */
+const ESTIMATED_ROW_HEIGHT = 25;
 const OVERSCAN = 10;
 /** Distance from the bottom (px) still considered "stuck to the bottom". */
 const STICK_THRESHOLD = 40;
 
 const emptyStyle = {
   alignItems: "center",
-  color: theme.colors.textMuted,
+  color: theme.colors.textSecondary,
   display: "flex",
   flex: 1,
   fontSize: theme.fontSize.lg,
@@ -32,12 +35,12 @@ const containerStyle = {
   flex: 1,
   overflow: "auto",
   overscrollBehavior: "contain",
-  scrollbarColor: `${theme.colors.scrollbar} transparent`,
   scrollbarWidth: "thin",
 } as const;
 
 export const LogList = ({
   records,
+  detailId,
   expandedId,
   filtered = false,
   onToggle,
@@ -207,7 +210,12 @@ export const LogList = ({
                 key={virtualItem.key}
                 ref={virtualizer.measureElement}
               >
-                <LogRow expanded={expandedId === record.id} onToggle={onToggle} record={record} />
+                <LogRow
+                  detailId={detailId}
+                  onToggle={onToggle}
+                  record={record}
+                  selected={expandedId === record.id}
+                />
               </div>
             );
           })}

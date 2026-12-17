@@ -14,8 +14,10 @@ function makeLogRecord(overrides: Partial<LogRecord> = {}): LogRecord {
   };
 }
 
+// The plugin draws its panel when the shell asks, handing it the shell's theme.
 function storeOf(plugin: { render: unknown }) {
-  return (plugin.render as { props: { store: unknown } }).props.store;
+  const render = plugin.render as (element: unknown, shell: unknown) => unknown;
+  return (render(undefined, { theme: "dark" }) as { props: { store: unknown } }).props.store;
 }
 
 describe("createLogTapeDevtools", () => {

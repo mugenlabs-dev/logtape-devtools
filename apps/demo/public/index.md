@@ -27,7 +27,7 @@ Watch logs appear in real time as your application runs. No more switching betwe
 
 ### Level Filtering
 
-Filter logs by severity level — trace, debug, info, warning, error, fatal. Focus on what matters.
+Filter logs by severity level — trace, debug, info, warning, error, fatal — each with a count of its logs. Focus on what matters.
 
 ### Category Search
 
@@ -35,7 +35,7 @@ Pick one or more categories from a list, and search across categories and messag
 
 ### Structured Inspection
 
-Click any log entry to expand and inspect the full payload, including structured properties and metadata.
+Click any log entry to open it beside the list and inspect the full payload, including structured properties and metadata.
 
 ### Pause & Resume
 

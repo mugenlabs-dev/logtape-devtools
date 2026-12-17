@@ -3,12 +3,13 @@ import { theme } from "./theme";
 const STYLE_ID = "logtape-devtools-plugin-styles";
 
 /**
- * Inject once: box sizing, focus rings, hover colours, the narrow-list layout and reduced motion.
+ * Inject once: box sizing, focus rings, hover colours, the narrow layouts and reduced motion.
  * Kept as a JS-injected stylesheet so `sideEffects: false` stays accurate
  * (no separate CSS import for bundlers to drop).
  *
- * A hover changes a border or a surface the text is checked against, never a
- * `filter`: brightening a badge takes its white text under 4.5:1.
+ * A hover changes a surface the text is checked against, never a `filter`:
+ * brightening a chip takes its text under 4.5:1. The colours are references to
+ * the palette's variables, so one stylesheet serves both palettes.
  */
 export const ensurePluginStyles = (): void => {
   if (typeof document === "undefined") {
@@ -41,8 +42,9 @@ export const ensurePluginStyles = (): void => {
 }
 
 /* A browser's own placeholder grey is under 4.5:1 on the panel. */
-[data-lt-input]::placeholder {
-  color: ${theme.colors.textMuted};
+[data-lt-input]::placeholder,
+[data-lt-input-box] input::placeholder {
+  color: ${theme.colors.textSecondary};
   opacity: 1;
 }
 
@@ -56,27 +58,60 @@ export const ensurePluginStyles = (): void => {
     background: ${theme.colors.surfaceHover} !important;
   }
 
-  [data-lt-button]:hover,
-  [data-lt-level]:hover {
-    border-color: ${theme.colors.textPrimary} !important;
+  [data-lt-button]:hover {
+    background: ${theme.colors.controlHover} !important;
   }
 
   [data-lt-clear-btn]:hover {
-    color: ${theme.colors.textPrimary} !important;
-  }
-
-  [data-lt-chip-remove]:hover {
-    color: ${theme.colors.white} !important;
+    text-decoration: underline;
   }
 }
 
-[data-lt-list] {
+[data-lt-list],
+[data-lt-toolbar] {
   container-type: inline-size;
 }
 
+/* A toolbar too narrow for its first row leaves out the panel's name and each
+   level's dot (its count has the same colour), and shortens the levels' names
+   to the ones the rows show. */
+@container (max-width: 760px) {
+  [data-lt-wordmark],
+  [data-lt-level-dot],
+  [data-lt-level-name] {
+    display: none;
+  }
+
+  [data-lt-level-abbr] {
+    display: inline !important;
+  }
+}
+
+/* Narrower still, the two fields give up width and Pause and Clear are their
+   icons, so the second row stays on a line. The buttons' names are hidden from
+   the eye only: a screen reader still reads them. */
+@container (max-width: 480px) {
+  [data-lt-search] {
+    flex-basis: 80px !important;
+  }
+
+  [data-lt-category-field] {
+    min-width: 0 !important;
+  }
+
+  [data-lt-button-label] {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}
+
 /* A narrow list has no room for the caller, and a narrower one none for the
-   time. Both are still in the open row's detail. */
-@container (max-width: 420px) {
+   time. Both are still in the record's detail. */
+@container (max-width: 560px) {
   [data-lt-caller] {
     display: none;
   }

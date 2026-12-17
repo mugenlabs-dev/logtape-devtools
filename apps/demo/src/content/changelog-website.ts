@@ -6,6 +6,25 @@ import type { SiteChange } from "../changelog/types";
  */
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: "2026-12-17",
+    items: [
+      {
+        tag: "Playground",
+        text: "The panel has a new look, after TanStack Query's devtools: the levels are in a row on top, each with a count of its logs, and a log you click opens beside the list.",
+      },
+      {
+        tag: "Playground",
+        text: "The panel is light or dark with TanStack DevTools, and changes when you pick a theme in their settings.",
+      },
+      {
+        tag: "Docs",
+        text: "The feature list and the screenshot in the documentation show the new panel.",
+      },
+    ],
+    prs: [57],
+    title: "A new look for the panel",
+  },
+  {
     date: "2026-12-16",
     items: [
       {

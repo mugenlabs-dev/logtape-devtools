@@ -34,6 +34,7 @@ const LiveList = (props: ComponentProps<typeof LogList>) => {
 const meta: Meta<typeof LogList> = {
   args: {
     autoScroll: true,
+    detailId: "story-detail",
     expandedId: null,
     onToggle: fn(),
   },

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect } from "storybook/test";
+import { expect, fn, userEvent } from "storybook/test";
 import {
   debugNoCaller,
   errorRecord,
@@ -7,17 +7,30 @@ import {
   simpleInfoRecord,
   unknownLevelRecord,
 } from "../__stories__/fixtures";
-import { theme } from "../theme";
+import { palettes, theme } from "../theme";
 import { LogDetail } from "./log-detail";
 
 const meta: Meta<typeof LogDetail> = {
   args: {
+    onClose: fn(),
     record: infoRecord,
   },
   component: LogDetail,
   decorators: [
     (Story) => (
-      <div style={{ background: theme.colors.background, width: "100%" }}>
+      <div
+        data-lt-root=""
+        style={{
+          background: theme.colors.background,
+          color: theme.colors.textPrimary,
+          display: "flex",
+          flexDirection: "column",
+          fontFamily: theme.fontFamily.sans,
+          fontSize: theme.fontSize.base,
+          height: "272px",
+          width: "460px",
+        }}
+      >
         <Story />
       </div>
     ),
@@ -69,7 +82,10 @@ export const UnknownLevel: Story = {
       const detail = await canvas.findByTestId("log-detail");
       await expect(canvas.getByText("hypothetical")).toBeInTheDocument();
       await expect(canvas.getByText("A future LogTape level")).toBeInTheDocument();
-      await expect(detail).toHaveStyle({ backgroundColor: theme.colors.levels.info.bg });
+      await expect(canvas.getByTestId("log-detail-level")).toHaveStyle({
+        backgroundColor: palettes.dark.tone.blue.bg,
+      });
+      await expect(detail).toBeVisible();
     });
   },
 };
@@ -84,6 +100,34 @@ export const MinimalRecord: Story = {
       // No Caller row should appear
       const callerLabels = canvas.queryAllByText("Caller");
       await expect(callerLabels).toHaveLength(0);
+    });
+  },
+};
+
+export const Closes: Story = {
+  play: async ({ args, canvas, step }) => {
+    await step("The close button asks for the pane to be closed", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Close log details" }));
+      await expect(args.onClose).toHaveBeenCalledTimes(1);
+    });
+  },
+};
+
+export const LongRecordScrollsFromTheKeyboard: Story = {
+  args: {
+    record: {
+      ...errorRecord,
+      properties: Object.fromEntries(
+        Array.from({ length: 40 }, (_, index) => [`field${index}`, `value ${index}`])
+      ),
+    },
+  },
+  play: async ({ canvas, step }) => {
+    await step("The record is taller than the pane, and the pane takes the focus", async () => {
+      const body = canvas.getByRole("group", { name: "Log record" });
+      await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+      body.focus();
+      await expect(body).toHaveFocus();
     });
   },
 };

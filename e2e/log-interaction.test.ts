@@ -17,15 +17,37 @@ test.describe("Log Interaction", () => {
     await waitForLogCount(page, 7);
   });
 
-  test("clicking a log row expands it", async ({ page }) => {
+  test("clicking a log row opens its record beside the list", async ({ page }) => {
     await clickInDevTools(page, "[data-testid='log-row']");
-    await page.waitForFunction(
-      () => document.querySelector("[data-testid='log-detail']") !== null,
-      { timeout: 5000 }
-    );
+    const detail = page.getByTestId("log-detail");
+    await expect(detail).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId("log-list")).toBeVisible();
+    const row = page.getByTestId("log-row").first();
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    await expect(row).toHaveAttribute("aria-controls", (await detail.getAttribute("id")) ?? "");
   });
 
-  test("clicking expanded row collapses it", async ({ page }) => {
+  test("closing the record gives the focus back to its row", async ({ page }) => {
+    await clickInDevTools(page, "[data-testid='log-row']");
+    await page.getByRole("button", { name: "Close log details" }).click();
+    await expect(page.getByTestId("log-detail")).toHaveCount(0);
+    await expect(page.getByTestId("log-row").first()).toBeFocused();
+  });
+
+  test("in a narrow window the record takes the list's place", async ({ page }) => {
+    await page.setViewportSize({ height: 800, width: 480 });
+    // The controls are compact here, and leave the panel to the logs.
+    const toolbar = await page.getByTestId("toolbar").boundingBox();
+    expect(toolbar?.height).toBeLessThanOrEqual(90);
+    await clickInDevTools(page, "[data-testid='log-row']");
+    await expect(page.getByTestId("log-detail")).toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId("toolbar")).toBeHidden();
+    await page.getByTestId("back-to-list").click();
+    await expect(page.getByTestId("log-detail")).toHaveCount(0);
+    await expect(page.getByTestId("toolbar")).toBeVisible();
+  });
+
+  test("clicking the open row closes its record", async ({ page }) => {
     await clickInDevTools(page, "[data-testid='log-row']");
     await page.waitForFunction(
       () => document.querySelector("[data-testid='log-detail']") !== null,

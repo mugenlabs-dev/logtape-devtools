@@ -27,7 +27,7 @@ const FEATURES: {
   {
     demo: LevelFilterDemo,
     description:
-      "Filter logs by severity level — trace, debug, info, warning, error, fatal. Focus on what matters.",
+      "Filter logs by severity level — trace, debug, info, warning, error, fatal — each with a count of its logs. Focus on what matters.",
     icon: SlidersHorizontalIcon,
     title: "Level Filtering",
   },
@@ -41,7 +41,7 @@ const FEATURES: {
   {
     demo: StructuredInspectionDemo,
     description:
-      "Click any log entry to expand and inspect the full payload, including structured properties and metadata.",
+      "Click any log entry to open it beside the list and inspect the full payload, including structured properties and metadata.",
     icon: ClipboardList,
     title: "Structured Inspection",
   },
