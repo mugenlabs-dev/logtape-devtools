@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 // Compact, self-contained mock replicas of the devtools UI — each one loops a
 // tiny scripted animation showing exactly one feature. Colors mirror the
-// plugin's own dark theme so the demos read as slices of the real panel.
+// panel's dark palette (packages/core/src/plugin/theme.ts) so the demos read as
+// slices of the real panel.
 //
 // Layout-stability rules: every shell has a fixed content height and a fixed
 // two-line caption slot, and any inner block whose content varies between
@@ -81,10 +82,10 @@ const useDemoTick = (intervalMs: number) => {
 };
 
 const DemoShell = ({ caption, children }: { caption: string; children: ReactNode }) => (
-  <div className="lt-card w-full border border-[#333] bg-[#1e1e1e] p-4 font-mono text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.3)]">
+  <div className="lt-card w-full border border-[#292e3d] bg-[#191c24] p-4 font-mono text-[11px] shadow-[0_12px_32px_rgba(0,0,0,0.3)]">
     <div className="flex h-[148px] flex-col justify-center gap-1.5">{children}</div>
-    <div className="lt-card-chrome mt-3 border-t border-[#2a2a2a] pt-2.5">
-      <p className="m-0 h-[30px] overflow-clip font-sans text-[11px] leading-[15px] text-[#888]">
+    <div className="lt-card-chrome mt-3 border-t border-[#292e3d] pt-2.5">
+      <p className="m-0 h-[30px] overflow-clip font-sans text-[11px] leading-[15px] text-[#98a2b3]">
         {caption}
       </p>
     </div>
@@ -93,14 +94,46 @@ const DemoShell = ({ caption, children }: { caption: string; children: ReactNode
 
 type Level = "debug" | "error" | "fatal" | "info" | "trace" | "warning";
 
-// Badge colors from the plugin's own level palette (theme.ts).
-const LEVEL_BADGES: Record<Level, { abbr: string; className: string }> = {
-  debug: { abbr: "DBG", className: "bg-[#2f7a2f] text-white" },
-  error: { abbr: "ERR", className: "bg-[#dc2626] text-white" },
-  fatal: { abbr: "FTL", className: "bg-[#b91c1c] text-white" },
-  info: { abbr: "INF", className: "bg-[#2563eb] text-white" },
-  trace: { abbr: "TRC", className: "bg-[#5555aa] text-white" },
-  warning: { abbr: "WRN", className: "bg-[#eab308] text-black" },
+// Each level's tone in the panel's dark palette: `cell` is the cell a row
+// starts with (fatal is drawn solid), `count` a level's count of logs, and
+// `picked` the level's filter once it is picked.
+const LEVELS: Record<Level, { abbr: string; cell: string; count: string; picked: string }> = {
+  debug: {
+    abbr: "DBG",
+    cell: "bg-[#054f31] text-[#6ce9a6]",
+    count: "bg-[#054f31] text-[#6ce9a6]",
+    picked: "border-[#6ce9a6] bg-[#054f31] text-[#6ce9a6]",
+  },
+  error: {
+    abbr: "ERR",
+    cell: "bg-[#7f1d1d] text-[#fca5a5]",
+    count: "bg-[#7f1d1d] text-[#fca5a5]",
+    picked: "border-[#fca5a5] bg-[#7f1d1d] text-[#fca5a5]",
+  },
+  fatal: {
+    abbr: "FTL",
+    cell: "bg-[#f87171] text-[#450a0a]",
+    count: "bg-[#450a0a] text-[#f87171]",
+    picked: "border-[#f87171] bg-[#450a0a] text-[#f87171]",
+  },
+  info: {
+    abbr: "INF",
+    cell: "bg-[#194185] text-[#84caff]",
+    count: "bg-[#194185] text-[#84caff]",
+    picked: "border-[#84caff] bg-[#194185] text-[#84caff]",
+  },
+  trace: {
+    abbr: "TRC",
+    cell: "bg-[#3e1c96] text-[#bdb4fe]",
+    count: "bg-[#3e1c96] text-[#bdb4fe]",
+    picked: "border-[#bdb4fe] bg-[#3e1c96] text-[#bdb4fe]",
+  },
+  warning: {
+    abbr: "WRN",
+    cell: "bg-[#7a2e0e] text-[#fec84b]",
+    count: "bg-[#7a2e0e] text-[#fec84b]",
+    picked: "border-[#fec84b] bg-[#7a2e0e] text-[#fec84b]",
+  },
 };
 
 interface DemoLog {
@@ -110,14 +143,19 @@ interface DemoLog {
   time: string;
 }
 
-const LogRow = ({ log }: { log: DemoLog }) => (
-  <div className="flex h-[24px] items-center gap-1.5 overflow-clip rounded bg-[#1a1a1a] px-2">
-    <span className="shrink-0 text-[9px] text-[#949494]">{log.time}</span>
-    <span className={`shrink-0 rounded px-1 py-px text-[8px] ${LEVEL_BADGES[log.level].className}`}>
-      {LEVEL_BADGES[log.level].abbr}
+/** A row of the panel's list: the level as a cell, then the time, the category and the message. */
+const LogRow = ({ log, selected = false }: { log: DemoLog; selected?: boolean }) => (
+  <div
+    className={`flex h-[24px] items-stretch gap-2 overflow-clip border-b border-[#292e3d] pe-2 transition-colors duration-300 ${selected ? "bg-[#292e3d]" : ""}`}
+  >
+    <span
+      className={`flex w-[30px] shrink-0 items-center justify-center text-[8px] font-bold ${LEVELS[log.level].cell}`}
+    >
+      {LEVELS[log.level].abbr}
     </span>
-    <span className="shrink-0 text-[10px] text-[#93c5fd]">{log.category}</span>
-    <span className="truncate text-[#c9c9c9]">{log.message}</span>
+    <span className="shrink-0 self-center text-[9px] text-[#98a2b3]">{log.time}</span>
+    <span className="shrink-0 self-center text-[10px] text-[#9b8afb]">{log.category}</span>
+    <span className="self-center truncate text-[#d0d5dd]">{log.message}</span>
   </div>
 );
 
@@ -148,8 +186,8 @@ const LOG_POOL: DemoLog[] = [
 // slides up smoothly instead of snapping.
 // ---------------------------------------------------------------------------
 
-const STACK_SLOT = 30;
-const STACK_ROW_GAP = STACK_SLOT - 24;
+// Rows sit one under the other, as in the panel's list.
+const STACK_SLOT = 24;
 
 /** Continuous fake clock so the looping pool never shows repeating timestamps. */
 const timeForSeq = (seq: number): string => {
@@ -168,10 +206,7 @@ const AnimatedLogStack = ({ tick, visible }: { tick: number; visible: number }) 
   }
 
   return (
-    <div
-      className="relative overflow-clip"
-      style={{ height: visible * STACK_SLOT - STACK_ROW_GAP }}
-    >
+    <div className="relative overflow-clip" style={{ height: visible * STACK_SLOT }}>
       {items.map(({ log, seq }) => {
         const offset = seq - tick;
         return (
@@ -191,7 +226,7 @@ const AnimatedLogStack = ({ tick, visible }: { tick: number; visible: number }) 
   );
 };
 
-const STREAM_WINDOW = 4;
+const STREAM_WINDOW = 5;
 
 // ---------------------------------------------------------------------------
 // 1. Live Log Stream — records appear as they happen
@@ -213,16 +248,20 @@ export const LiveStreamDemo = () => {
 // 2. Level Filtering — isolate severities with one click
 // ---------------------------------------------------------------------------
 
-const LEVEL_CHIP_ORDER: Level[] = ["trace", "debug", "info", "warning", "error", "fatal"];
+const LEVEL_ORDER: Level[] = ["trace", "debug", "info", "warning", "error", "fatal"];
 
 const LEVEL_FILTER_STEPS: { active: Level[]; caption: string }[] = [
   { active: [], caption: "A healthy app is noisy — every severity mixed together." },
-  { active: ["error"], caption: "One click on the error chip and only failures remain." },
-  { active: ["error", "warning"], caption: "Chips combine — add warnings to widen the net." },
-  { active: [], caption: "Clear the chips to get the full stream back." },
+  { active: ["error"], caption: "One click on the error level and only failures remain." },
+  { active: ["error", "warning"], caption: "Levels combine — add warnings to widen the net." },
+  { active: [], caption: "Clear them to get the full stream back." },
 ];
 
 const LEVEL_FILTER_ROWS = [LOG_POOL[0], LOG_POOL[3], LOG_POOL[5], LOG_POOL[6]];
+
+/** How many of the demo's rows are of a level: the panel counts all its logs, whatever is picked. */
+const levelCount = (level: Level): number =>
+  LEVEL_FILTER_ROWS.filter((log) => log.level === level).length;
 
 export const LevelFilterDemo = () => {
   const { phase, ref } = useDemoPhase(LEVEL_FILTER_STEPS.length, 2100);
@@ -231,27 +270,31 @@ export const LevelFilterDemo = () => {
   return (
     <div ref={ref}>
       <DemoShell caption={step.caption}>
-        <div className="mb-0.5 flex items-center gap-1 px-0.5">
-          {LEVEL_CHIP_ORDER.map((level) => (
-            <span
-              className={`rounded px-1 py-px text-[8px] transition-opacity duration-300 ${LEVEL_BADGES[level].className} ${
-                step.active.length === 0 || step.active.includes(level)
-                  ? "opacity-100"
-                  : "opacity-25"
-              }`}
-              key={level}
-            >
-              {LEVEL_BADGES[level].abbr}
-            </span>
-          ))}
+        <div className="mb-0.5 flex items-center gap-1">
+          {LEVEL_ORDER.map((level) => {
+            const picked = step.active.includes(level);
+            return (
+              <span
+                className={`flex items-center gap-1 rounded border py-px ps-1.5 pe-0.5 font-sans text-[9px] font-medium ${
+                  picked ? LEVELS[level].picked : "border-[#313749] bg-[#212530] text-[#d0d5dd]"
+                }`}
+                key={level}
+              >
+                {LEVELS[level].abbr}
+                <span className={`rounded-sm px-1 text-[8px] ${LEVELS[level].count}`}>
+                  {levelCount(level)}
+                </span>
+              </span>
+            );
+          })}
         </div>
         {/* Fixed-height list so collapsing rows never re-center the toolbar. */}
-        <div className="flex h-[114px] flex-col gap-1.5">
+        <div className="flex h-[96px] flex-col border-t border-[#292e3d]">
           {LEVEL_FILTER_ROWS.map((log) => {
             const visible = step.active.length === 0 || step.active.includes(log.level);
             return (
               <div
-                className={`lt-demo-collapse overflow-hidden ${visible ? "max-h-8 opacity-100" : "max-h-0 opacity-0"}`}
+                className={`lt-demo-collapse shrink-0 overflow-hidden ${visible ? "max-h-8 opacity-100" : "max-h-0 opacity-0"}`}
                 key={`${log.time}-${log.message}`}
               >
                 <LogRow log={log} />
@@ -284,19 +327,19 @@ export const CategorySearchDemo = () => {
   return (
     <div ref={ref}>
       <DemoShell caption={step.caption}>
-        <div className="mb-0.5 flex items-center gap-1.5 rounded border border-[#444] bg-[#252525] px-2 py-1 text-[#e0e0e0]">
-          <span className="text-[#999]">⌕</span>
+        <div className="mb-0.5 flex items-center gap-1.5 rounded border border-[#667085] bg-[#111318] px-2 py-1 font-sans text-[#d0d5dd]">
+          <span className="text-[#98a2b3]">⌕</span>
           <span>{step.query}</span>
-          <span className="lt-pulse -ms-1 animate-pulse text-[#6366f1]">▏</span>
-          {step.query === "" ? <span className="text-[#949494]">Filter by category…</span> : null}
+          <span className="lt-pulse -ms-1 animate-pulse text-[#9b8afb]">▏</span>
+          {step.query === "" ? <span className="text-[#98a2b3]">Search logs</span> : null}
         </div>
         {/* Fixed-height list so collapsing rows never re-center the search box. */}
-        <div className="flex h-[114px] flex-col gap-1.5">
+        <div className="flex h-[96px] flex-col border-t border-[#292e3d]">
           {SEARCH_ROWS.map((log) => {
             const visible = step.query === "" || log.category.includes(step.query);
             return (
               <div
-                className={`lt-demo-collapse overflow-hidden ${visible ? "max-h-8 opacity-100" : "max-h-0 opacity-0"}`}
+                className={`lt-demo-collapse shrink-0 overflow-hidden ${visible ? "max-h-8 opacity-100" : "max-h-0 opacity-0"}`}
                 key={`${log.time}-${log.message}`}
               >
                 <LogRow log={log} />
@@ -310,63 +353,75 @@ export const CategorySearchDemo = () => {
 };
 
 // ---------------------------------------------------------------------------
-// 4. Structured Inspection — expand a record to see its full payload
+// 4. Structured Inspection — open a record beside the list to see its full payload
 // ---------------------------------------------------------------------------
 
 const INSPECT_STEPS = [
   "Logs aren't strings — each record carries structured properties.",
-  "Click any entry to unfold the full payload: nested objects included.",
+  "Click any entry to open its full payload beside the list.",
 ];
+
+const INSPECT_ROWS = [LOG_POOL[0], LOG_POOL[3], LOG_POOL[5], LOG_POOL[6], LOG_POOL[1]];
+const [, , , INSPECTED] = LOG_POOL;
+
+const JsonKey = ({ children }: { children: string }) => (
+  <span className="text-[#d0d5dd]">"{children}"</span>
+);
+const JsonString = ({ children }: { children: string }) => (
+  <span className="text-[#9b8afb]">"{children}"</span>
+);
+const JsonNumber = ({ children }: { children: number }) => (
+  <span className="text-[#fec84b]">{children}</span>
+);
 
 export const StructuredInspectionDemo = () => {
   const { phase, ref } = useDemoPhase(INSPECT_STEPS.length, 2600);
-  const expanded = phase === 1;
+  const open = phase === 1;
 
   return (
     <div ref={ref}>
       <DemoShell caption={INSPECT_STEPS[phase]}>
-        {/* Fixed-height card so the payload unfolds downward without re-centering. */}
-        <div className="h-[104px] overflow-clip rounded bg-[#1a1a1a]">
-          <div className="flex items-center gap-1.5 px-2 py-1">
-            <span
-              className={`text-[9px] text-[#999] transition-transform duration-300 ${expanded ? "rotate-90" : ""}`}
-              style={{ transitionTimingFunction: "var(--ease-out)" }}
-            >
-              ▶
-            </span>
-            <span
-              className={`shrink-0 rounded px-1 py-px text-[8px] ${LEVEL_BADGES.error.className}`}
-            >
-              ERR
-            </span>
-            <span className="shrink-0 text-[10px] text-[#93c5fd]">app·api</span>
-            <span className="truncate text-[#c9c9c9]">POST /api/checkout failed (502)</span>
-          </div>
+        {/* Fixed-height panel: the pane slides in over the list's right half, so nothing re-flows. */}
+        <div className="relative h-[120px] overflow-clip border-t border-[#292e3d]">
+          {INSPECT_ROWS.map((log) => (
+            <LogRow
+              key={`${log.time}-${log.message}`}
+              log={log}
+              selected={open && log === INSPECTED}
+            />
+          ))}
           <div
-            className={`lt-demo-collapse overflow-hidden ps-7 ${expanded ? "max-h-24 pb-1.5 opacity-100" : "max-h-0 opacity-0"}`}
+            aria-hidden={!open}
+            className="lt-demo-stack-row absolute inset-y-0 end-0 flex w-[56%] flex-col border-s border-[#292e3d] bg-[#191c24] font-sans"
+            style={{ opacity: open ? 1 : 0, transform: open ? "none" : "translateX(100%)" }}
           >
-            <div className="leading-relaxed text-[#8b8b8b]">
-              <div>
-                <span className="text-[#93c5fd]">order</span>: {"{ id: "}
-                <span className="text-[#fca5a5]">"ord_8123"</span>
-                {", total: "}
-                <span className="text-[#fcd34d]">129.9</span>
+            <div className="bg-[#212530] px-2 py-0.5 text-[9px] font-medium text-[#d0d5dd]">
+              Log Details
+            </div>
+            <div className="flex items-start justify-between gap-2 border-b border-[#292e3d] px-2 py-1">
+              <span className="truncate text-[9px] font-semibold text-[#d0d5dd]">
+                {INSPECTED.message}
+              </span>
+              <span className="shrink-0 rounded border border-[#fca5a5] bg-[#7f1d1d] px-1 text-[8px] font-semibold text-[#fca5a5]">
+                error
+              </span>
+            </div>
+            <div className="bg-[#212530] px-2 py-0.5 text-[9px] font-medium text-[#d0d5dd]">
+              Data
+            </div>
+            <div className="px-2 py-1 font-mono text-[9px] leading-[13px] text-[#98a2b3]">
+              <div>{"{"}</div>
+              <div className="ps-2">
+                <JsonKey>order</JsonKey>: {"{ "}
+                <JsonKey>id</JsonKey>: <JsonString>ord_81</JsonString>
+                {" },"}
+              </div>
+              <div className="ps-2">
+                <JsonKey>retry</JsonKey>: {"{ "}
+                <JsonKey>attempt</JsonKey>: <JsonNumber>{2}</JsonNumber>
                 {" }"}
               </div>
-              <div>
-                <span className="text-[#93c5fd]">response</span>: {"{ status: "}
-                <span className="text-[#fcd34d]">502</span>
-                {", durationMs: "}
-                <span className="text-[#fcd34d]">3012</span>
-                {" }"}
-              </div>
-              <div>
-                <span className="text-[#93c5fd]">retry</span>: {"{ attempt: "}
-                <span className="text-[#fcd34d]">2</span>
-                {", max: "}
-                <span className="text-[#fcd34d]">3</span>
-                {" }"}
-              </div>
+              <div>{"}"}</div>
             </div>
           </div>
         </div>
@@ -414,25 +469,28 @@ export const PauseResumeDemo = () => {
   return (
     <div ref={ref}>
       <DemoShell caption={step.caption}>
-        <div className="mb-0.5 flex items-center justify-between px-0.5">
+        <div className="mb-0.5 flex items-center justify-between">
+          {/* Paused, the button takes the tone of a warning, as in the panel. */}
           <span
-            className={`rounded border px-2 py-0.5 transition-colors duration-300 ${
+            className={`rounded border px-2 py-0.5 font-sans ${
               step.paused
-                ? "border-[#6366f1]/70 bg-[#6366f1]/20 text-[#a5b4fc]"
-                : "border-[#444] text-[#888]"
+                ? "border-[#fec84b] bg-[#7a2e0e] text-[#fec84b]"
+                : "border-[#313749] bg-[#212530] text-[#d0d5dd]"
             }`}
           >
             {step.paused ? "▶ Resume" : "❚❚ Pause"}
           </span>
           <span
-            className={`text-[#facc15] transition-opacity duration-300 ${step.buffered > 0 ? "opacity-100" : "opacity-0"}`}
+            className={`text-[#fec84b] transition-opacity duration-300 ${step.buffered > 0 ? "opacity-100" : "opacity-0"}`}
           >
             +{step.buffered} buffered
           </span>
         </div>
-        {rows.map((log) => (
-          <LogRow key={`${log.time}-${log.message}`} log={log} />
-        ))}
+        <div className="border-t border-[#292e3d]">
+          {rows.map((log) => (
+            <LogRow key={`${log.time}-${log.message}`} log={log} />
+          ))}
+        </div>
       </DemoShell>
     </div>
   );
@@ -449,7 +507,7 @@ const MEMORY_CAPTIONS = [
   "Memory stays flat no matter how chatty your app gets.",
 ];
 
-const MEMORY_WINDOW = 3;
+const MEMORY_WINDOW = 4;
 const MEMORY_EVICTED_BASE = 12;
 
 export const BoundedMemoryDemo = () => {
@@ -458,12 +516,12 @@ export const BoundedMemoryDemo = () => {
   return (
     <div ref={ref}>
       <DemoShell caption={MEMORY_CAPTIONS[tick % MEMORY_CAPTIONS.length]}>
-        <div className="mb-0.5 flex items-center justify-between px-0.5 text-[#888]">
+        <div className="mb-0.5 flex items-center justify-between text-[#98a2b3]">
           <span>
-            buffer <span className="text-[#e0e0e0]">25 / 25</span>
+            buffer <span className="text-[#d0d5dd]">25 / 25</span>
           </span>
-          <span className="text-[#999]">
-            evicted <span className="text-[#facc15]">{MEMORY_EVICTED_BASE + tick}</span>
+          <span>
+            evicted <span className="text-[#fec84b]">{MEMORY_EVICTED_BASE + tick}</span>
           </span>
         </div>
         <AnimatedLogStack tick={tick} visible={MEMORY_WINDOW} />
