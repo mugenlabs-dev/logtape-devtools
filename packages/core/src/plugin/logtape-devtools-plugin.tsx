@@ -12,6 +12,7 @@ import type { DevtoolsLogRecord, LogLevel } from "../types";
 import { LogDetail } from "./components/log-detail";
 import { LogList } from "./components/log-list";
 import { Toolbar } from "./components/toolbar";
+import { categoryKeyOf, filterRecords } from "./filter-records";
 import { ChevronDownIcon } from "./icons";
 import { ensurePluginStyles } from "./plugin-styles";
 import type { ThemeName } from "./theme";
@@ -80,10 +81,6 @@ const emptyLevelCounts = (): Record<LogLevel, number> => ({
 const serverSnapshot: DevtoolsLogRecord[] = [];
 const getServerSnapshot = () => serverSnapshot;
 
-function categoryKeyOf(record: DevtoolsLogRecord): string {
-  return record.categoryKey ?? record.category.join(".");
-}
-
 const describeMatches = (shown: number, total: number, filtering: boolean): string => {
   if (!filtering) {
     return `Showing all ${total} logs`;
@@ -98,7 +95,9 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
   const [levelFilter, setLevelFilter] = useState<Set<LogLevel>>(new Set());
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
   const [searchText, setSearchText] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  // The record itself, not its id: the pane keeps it until it is closed, also
+  // once a filter hides its row or the store has evicted it.
+  const [openRecord, setOpenRecord] = useState<DevtoolsLogRecord | null>(null);
   const detailId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   // In a narrow panel the list and the detail take turns.
@@ -132,7 +131,7 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
   const handleClear = useCallback(() => {
     store.clear();
     setPausedRecords([]);
-    setExpandedId(null);
+    setOpenRecord(null);
   }, [store]);
 
   const records = paused ? pausedRecords : allRecords;
@@ -147,25 +146,15 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
     return Array.from(seen).sort();
   }, [records, categoryFilter]);
 
-  const filteredRecords = useMemo(() => {
-    const term = searchText ? searchText.toLowerCase() : "";
-    return records.filter((r) => {
-      if (levelFilter.size > 0 && !levelFilter.has(r.level)) {
-        return false;
-      }
-      const categoryKey = categoryKeyOf(r);
-      if (categoryFilter.length > 0 && !categoryFilter.includes(categoryKey)) {
-        return false;
-      }
-      if (term) {
-        const messageHaystack = r.messageSearchText ?? r.messageText.toLowerCase();
-        if (!(messageHaystack.includes(term) || categoryKey.toLowerCase().includes(term))) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [records, levelFilter, categoryFilter, searchText]);
+  const filteredRecords = useMemo(
+    () =>
+      filterRecords(records, {
+        categories: categoryFilter,
+        levels: levelFilter,
+        search: searchText,
+      }),
+    [records, levelFilter, categoryFilter, searchText]
+  );
 
   // How many logs each level has, whatever is filtered out: the level filters show them.
   const levelCounts = useMemo(() => {
@@ -178,34 +167,45 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
     return counts;
   }, [records]);
 
-  // The detail pane shows a record only while its row is in the list.
-  const selectedRecord = useMemo(
-    () => (expandedId === null ? undefined : filteredRecords.find((r) => r.id === expandedId)),
-    [expandedId, filteredRecords]
+  const handleToggle = useCallback(
+    (id: string | null) => setOpenRecord(filteredRecords.find((r) => r.id === id) ?? null),
+    [filteredRecords]
   );
 
   // Closing the pane takes its close button off the page. Focus goes back to
   // the row that opened it, or it would fall back to the document.
   const rowToFocus = useRef<string | null>(null);
   const handleDetailClose = useCallback(() => {
-    rowToFocus.current = expandedId;
-    setExpandedId(null);
-  }, [expandedId]);
+    rowToFocus.current = openRecord?.id ?? null;
+    setOpenRecord(null);
+  }, [openRecord]);
   useEffect(() => {
     const id = rowToFocus.current;
     if (id === null) {
       return;
     }
-    const rows = [...(listRef.current?.querySelectorAll<HTMLElement>("[data-lt-row]") ?? [])];
-    const row = rows.find((element) => element.dataset.ltRecord === id) ?? rows[0];
-    // In a narrow panel the list was hidden, and draws its rows a moment after it is back.
+    const list = listRef.current;
+    const rows = [...(list?.querySelectorAll<HTMLElement>("[data-lt-row]") ?? [])];
+    const row = rows.find((element) => element.dataset.ltRecord === id);
     if (row) {
       rowToFocus.current = null;
       row.focus();
+      return;
+    }
+    // The row is gone: filtered out, evicted or scrolled away. Take one that is
+    // there, without moving the list, or the search field when there is none.
+    // In a narrow panel the list was hidden, and draws its rows a moment after it is back.
+    const fallback =
+      filteredRecords.length > 0
+        ? rows[0]
+        : list?.querySelector<HTMLElement>("[data-lt-search] input");
+    if (fallback) {
+      rowToFocus.current = null;
+      fallback.focus({ preventScroll: true });
     }
   });
 
-  const isDetailShown = selectedRecord !== undefined;
+  const isDetailShown = openRecord !== null;
   const isListShown = !(isNarrow && isDetailShown);
 
   const filtering = levelFilter.size > 0 || categoryFilter.length > 0 || searchText !== "";
@@ -260,9 +260,9 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
         <LogList
           autoScroll={!paused}
           detailId={detailId}
-          expandedId={selectedRecord?.id ?? null}
+          expandedId={openRecord?.id ?? null}
           filtered={records.length > 0}
-          onToggle={setExpandedId}
+          onToggle={handleToggle}
           records={filteredRecords}
         />
       </div>
@@ -282,13 +282,13 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
         </button>
       )}
 
-      {selectedRecord ? (
+      {openRecord ? (
         <div
           style={
             isNarrow ? { ...detailStyle, borderLeft: "none", flex: 1, width: "100%" } : detailStyle
           }
         >
-          <LogDetail id={detailId} onClose={handleDetailClose} record={selectedRecord} />
+          <LogDetail id={detailId} onClose={handleDetailClose} record={openRecord} />
         </div>
       ) : null}
     </div>

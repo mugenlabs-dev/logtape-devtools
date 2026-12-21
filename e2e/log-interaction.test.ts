@@ -34,6 +34,17 @@ test.describe("Log Interaction", () => {
     await expect(page.getByTestId("log-row").first()).toBeFocused();
   });
 
+  test("the record stays open while a filter hides its row", async ({ page }) => {
+    await clickInDevTools(page, "[data-testid='log-row']");
+    const detail = page.getByTestId("log-detail");
+    const text = (await detail.textContent()) ?? "";
+    await clickInDevTools(page, "[data-testid='level-toggle-fatal']");
+    await waitForLogCount(page, 1);
+    await expect(detail).toHaveText(text);
+    await page.getByRole("button", { name: "Close log details" }).click();
+    await expect(detail).toHaveCount(0);
+  });
+
   test("in a narrow window the record takes the list's place", async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 480 });
     // The controls are compact here, and leave the panel to the logs.
