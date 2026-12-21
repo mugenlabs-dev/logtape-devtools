@@ -277,16 +277,73 @@ export const ClosingTheDetailKeepsFocus: Story = {
   },
 };
 
-export const DetailFollowsTheFilters: Story = {
+export const DetailStaysWhenFilteredOut: Story = {
   decorators: [withLogStore(allLevelRecords)],
   play: async ({ canvas, userEvent, step }) => {
-    await step("A record the filters hide leaves the pane", async () => {
+    const message = allLevelRecords.find((record) => record.level === "info")?.messageText ?? "";
+
+    await step("A filter that hides the open record's row leaves the pane open", async () => {
       const list = within(await canvas.findByTestId("log-list"));
-      const info = (await list.findByText("INF")).closest("button") as HTMLElement;
-      await userEvent.click(info);
+      await userEvent.click((await list.findByText("INF")).closest("button") as HTMLElement);
       await canvas.findByTestId("log-detail");
       await userEvent.click(canvas.getByTestId("level-toggle-error"));
-      await waitFor(() => expect(canvas.queryByTestId("log-detail")).not.toBeInTheDocument());
+      await waitFor(() => expect(canvas.getAllByTestId("log-row")).toHaveLength(1));
+      await expect(canvas.getByTestId("log-detail")).toHaveTextContent(message);
+      await expect(canvas.getByTestId("log-row")).toHaveAttribute("aria-expanded", "false");
+    });
+
+    await step("Closed, it stays closed when its row is back", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Close log details" }));
+      await waitFor(() => expect(canvas.getByTestId("log-row")).toHaveFocus());
+      await userEvent.click(canvas.getByTestId("level-toggle-error"));
+      await waitFor(() =>
+        expect(canvas.getAllByTestId("log-row")).toHaveLength(allLevelRecords.length)
+      );
+      await expect(canvas.queryByTestId("log-detail")).not.toBeInTheDocument();
+    });
+
+    await step("Opened and filtered out again, the state this story is checked in", async () => {
+      const list = within(canvas.getByTestId("log-list"));
+      await userEvent.click(list.getByText("INF").closest("button") as HTMLElement);
+      await userEvent.click(canvas.getByTestId("level-toggle-error"));
+      await waitFor(() => expect(canvas.getAllByTestId("log-row")).toHaveLength(1));
+      await expect(canvas.getByTestId("log-detail")).toBeVisible();
+    });
+  },
+};
+
+export const DetailStaysWhenEvicted: Story = {
+  decorators: [withLogStore(typicalRecords)],
+  play: async ({ canvas, userEvent, step }) => {
+    await step("The store drops the open record, and the pane keeps it", async () => {
+      const [row] = await canvas.findAllByTestId("log-row");
+      await userEvent.click(row);
+      const store = getActiveStoryStore();
+      const [opened] = store.getSnapshot();
+      store.setMaxSize(1);
+      await waitFor(() => expect(canvas.getAllByTestId("log-row")).toHaveLength(1));
+      await expect(store.getSnapshot()).not.toContain(opened);
+      await expect(canvas.getByTestId("log-detail")).toHaveTextContent(opened.messageText);
+    });
+  },
+};
+
+export const ClosingTheDetailWithNoRows: Story = {
+  decorators: [withLogStore(typicalRecords)],
+  play: async ({ canvas, userEvent, step }) => {
+    const search = canvas.getByTestId("search-input");
+
+    await step("A search that matches nothing leaves the pane open", async () => {
+      await userEvent.click((await canvas.findAllByTestId("log-row"))[0]);
+      await userEvent.type(search, "no-such-log");
+      await canvas.findByTestId("log-list-empty");
+      await expect(canvas.getByTestId("log-detail")).toBeVisible();
+    });
+
+    await step("With no row to go to, the focus goes to the search field", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Close log details" }));
+      await expect(canvas.queryByTestId("log-detail")).not.toBeInTheDocument();
+      await waitFor(() => expect(search).toHaveFocus());
     });
   },
 };

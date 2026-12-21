@@ -98,9 +98,13 @@ for (const theme of ["dark", "light"] as const) {
       await expect(panel.getByTestId("log-detail")).toBeAttached();
       expect(await axeFailures(panel)).toStrictEqual([]);
 
-      // The open record is not an error, so the filter takes its pane away with its row.
+      // The open record is not an error: the filter hides its row, and the pane stays.
       await clickInDevTools(page, "[data-testid='level-toggle-error']");
       await waitForLogCount(page, 1);
+      await expect(panel.getByTestId("log-detail-level")).not.toHaveText("error");
+      expect(await axeFailures(panel)).toStrictEqual([]);
+
+      await page.getByRole("button", { name: "Close log details" }).click();
       await expect(panel.getByTestId("log-detail")).not.toBeAttached();
       expect(await axeFailures(panel)).toStrictEqual([]);
 
