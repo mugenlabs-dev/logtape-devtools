@@ -64,7 +64,7 @@ Use the individual factories when you need to hold on to the store — for examp
 ```ts
 // logging.ts
 import { configure } from "@logtape/logtape";
-import { createDevtoolsSink, createLogStore } from "@mugenlabs/logtape-devtools";
+import { createDevtoolsSink, createLogStore } from "@mugenlabs/logtape-devtools/sink";
 
 export const logStore = createLogStore({ maxRecords: 5000 });
 
