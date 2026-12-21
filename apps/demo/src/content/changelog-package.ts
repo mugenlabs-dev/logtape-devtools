@@ -11,6 +11,21 @@ const release = (version: string) =>
  */
 export const PACKAGE_RELEASES: PackageRelease[] = [
   {
+    added: [],
+    breaking: [],
+    bump: "patch",
+    changed: [],
+    date: "2026-12-21",
+    fixed: [
+      "The detail pane no longer closes by itself when a filter or a search hides the log's row, or when the store reaches its limit and drops the log while you are reading it.",
+      "The README's example of a LogTape setup without React imports from `@mugenlabs/logtape-devtools/sink`. It imported from the package root, which pulls in React.",
+    ],
+    headline: "A log you open stays open until you close it or press Clear.",
+    prs: [60],
+    url: release("0.5.1"),
+    version: "0.5.1",
+  },
+  {
     added: [
       "A light theme. The panel is light or dark with TanStack DevTools, and changes when their theme does. It was dark only.",
       "Each level shows a count of its logs, whatever is filtered out.",
