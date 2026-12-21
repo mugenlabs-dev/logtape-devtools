@@ -111,6 +111,60 @@ const store = createLogStore({ maxRecords: 5000 });
 const sink = createDevtoolsSink({ store });
 const plugin = createLogTapeDevtoolsPlugin({ store });`;
 
+const RECORD_FIELDS = [
+  {
+    description: "Unique identifier, stable for the lifetime of the record.",
+    name: "id",
+    type: "string",
+  },
+  {
+    description: "Creation time in milliseconds since the Unix epoch.",
+    name: "timestamp",
+    type: "number",
+  },
+  {
+    description: "Severity of the record.",
+    name: "level",
+    type: "LogLevel",
+  },
+  {
+    description: 'Logger category path, e.g. ["app", "auth"].',
+    name: "category",
+    type: "string[]",
+  },
+  {
+    description: "The category joined with dots, for the filter and the search. Set by the sink.",
+    name: "categoryKey?",
+    type: "string",
+  },
+  {
+    description:
+      "Message parts, alternating literals and interpolated values. Values are copied at log time, within size limits.",
+    name: "message",
+    type: "unknown[]",
+  },
+  {
+    description: "Message parts rendered into one searchable string, on first access.",
+    name: "messageText",
+    type: "string",
+  },
+  {
+    description: "messageText in lower case, for the search. Set by the sink.",
+    name: "messageSearchText?",
+    type: "string",
+  },
+  {
+    description: "Structured properties, copied at log time within size limits.",
+    name: "properties",
+    type: "Record<string, unknown>",
+  },
+  {
+    description: "Source location of the log call, only when stack capture ran.",
+    name: "caller?",
+    type: "string",
+  },
+];
+
 const FloatingButtons = () => {
   const [showDocs, setShowDocs] = useState(true);
   const [showTop, setShowTop] = useState(false);
@@ -309,6 +363,10 @@ export const DocsPage = () => (
                   <h3 className="text-text-primary font-semibold">Add the DevTools plugin</h3>
                 </div>
                 <CodeBlock code={PLUGIN_CODE} lang="tsx" />
+                <p className="text-text-muted mt-3 text-sm leading-relaxed">
+                  The panel is light or dark with TanStack DevTools, and changes when you pick a
+                  theme in their settings. There is nothing to set.
+                </p>
               </div>
             </div>
           </section>
@@ -627,6 +685,7 @@ export const DocsPage = () => (
                   <code className="text-text-primary">addRecord</code>,{" "}
                   <code className="text-text-primary">clear</code>,{" "}
                   <code className="text-text-primary">getSnapshot</code>,{" "}
+                  <code className="text-text-primary">getMaxRecords</code>,{" "}
                   <code className="text-text-primary">hasListeners</code>,{" "}
                   <code className="text-text-primary">setMaxSize</code> and{" "}
                   <code className="text-text-primary">subscribe</code>. A shared{" "}
@@ -635,6 +694,50 @@ export const DocsPage = () => (
                   different buffer size or isolated stores for testing:
                 </p>
                 <CodeBlock code={STORE_CODE} lang="typescript" />
+              </div>
+
+              {/* Types */}
+              <div>
+                <h3 className="text-accent-text mb-2 font-mono text-sm font-semibold">
+                  DevtoolsLogRecord
+                </h3>
+                <p className="text-text-muted mb-3 text-sm">
+                  A LogTape record as the store holds it, and as{" "}
+                  <code className="text-text-primary">getSnapshot</code> returns it.
+                </p>
+                <div className="lt-scroll-x lt-scroll-x--table lt-card lt-card--sm border-border-secondary border">
+                  <table className="lt-tabular w-full min-w-[480px] text-left text-sm">
+                    <thead className="border-border-secondary bg-bg-tertiary border-b">
+                      <tr>
+                        <th className="text-text-muted px-4 py-2 font-medium">Field</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Type</th>
+                        <th className="text-text-muted px-4 py-2 font-medium">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-border-primary divide-y">
+                      {RECORD_FIELDS.map((field) => (
+                        <tr key={field.name}>
+                          <td className="text-accent-text px-4 py-2 font-mono">{field.name}</td>
+                          <td className="text-text-muted px-4 py-2 font-mono">{field.type}</td>
+                          <td className="text-text-muted px-4 py-2">{field.description}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-text-muted mt-4 text-sm">
+                  <code className="text-text-primary">LogLevel</code> is one of{" "}
+                  <code className="text-text-primary">trace</code>,{" "}
+                  <code className="text-text-primary">debug</code>,{" "}
+                  <code className="text-text-primary">info</code>,{" "}
+                  <code className="text-text-primary">warning</code>,{" "}
+                  <code className="text-text-primary">error</code> and{" "}
+                  <code className="text-text-primary">fatal</code>, also available in that order as
+                  the array <code className="text-text-primary">LOG_LEVELS</code>.{" "}
+                  <code className="text-text-primary">DevtoolsSink</code> is what{" "}
+                  <code className="text-text-primary">createDevtoolsSink</code> returns: a LogTape
+                  sink that stops writing to its store once it is disposed.
+                </p>
               </div>
             </div>
 

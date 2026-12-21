@@ -6,6 +6,21 @@ import type { SiteChange } from "../changelog/types";
  */
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: "2026-12-21",
+    items: [
+      {
+        tag: "Playground",
+        text: "A log you open stays open until you close it or press Clear. It closed by itself when a filter hid its row, or when newer logs pushed it out.",
+      },
+      {
+        tag: "Docs",
+        text: "The API reference lists the fields of `DevtoolsLogRecord`, `LogLevel`, `DevtoolsSink` and the store's `getMaxRecords`, and the quick start says the panel follows the theme of TanStack DevTools.",
+      },
+    ],
+    prs: [60],
+    title: "An open log stays open, and a fuller API reference",
+  },
+  {
     date: "2026-12-17",
     items: [
       {
