@@ -143,6 +143,9 @@ jobs:
 
       - run: pnpm install --no-frozen-lockfile
 
+      - name: Typecheck core
+        run: pnpm exec tsgo -p packages/core --noEmit
+
       - name: Unit tests
         run: pnpm test:ci
 

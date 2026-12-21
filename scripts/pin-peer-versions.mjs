@@ -1,6 +1,6 @@
 // Pins the library's peer dependencies to the oldest or the newest version
 // their ranges allow, so CI can test both ends of the support window. Writes
-// pnpm overrides into the root package.json; run
+// them into the root package.json and the library's; run
 // `pnpm install --no-frozen-lockfile` afterwards.
 //
 // Usage: node scripts/pin-peer-versions.mjs <oldest|latest>
@@ -16,7 +16,8 @@ if (mode !== "oldest" && mode !== "latest") {
 const rootUrl = new URL("../package.json", import.meta.url);
 const corePath = new URL("../packages/core/package.json", import.meta.url);
 const root = JSON.parse(readFileSync(rootUrl, "utf8"));
-const { peerDependencies } = JSON.parse(readFileSync(corePath, "utf8"));
+const core = JSON.parse(readFileSync(corePath, "utf8"));
+const { peerDependencies } = core;
 
 const compare = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split(".").map(Number));
@@ -49,10 +50,19 @@ const overrides = Object.fromEntries(
 // isn't a peer.
 if (overrides.react) {
   overrides["react-dom"] = overrides.react;
+  // The typecheck reads React's types, which are packages of their own: the
+  // newest ones of the same major, as an app on that React has. Listed in the
+  // library too, or pnpm gives its dependencies the types in the lockfile.
+  const [major] = overrides.react.split(".");
+  for (const name of ["@types/react", "@types/react-dom"]) {
+    overrides[name] = newestPublished(name, `^${major}`);
+    core.devDependencies[name] = overrides[name];
+  }
 }
 
 root.pnpm.overrides = { ...root.pnpm.overrides, ...overrides };
 writeFileSync(rootUrl, `${JSON.stringify(root, null, 2)}\n`);
+writeFileSync(corePath, `${JSON.stringify(core, null, 2)}\n`);
 
 for (const [name, version] of Object.entries(overrides)) {
   console.log(`${name}: ${version}`);
