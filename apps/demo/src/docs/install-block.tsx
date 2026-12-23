@@ -33,15 +33,17 @@ const CopyButton = ({ text }: { text: string }) => {
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const iconRef = useRef<AnimatedIconHandle>(null);
+  const mountedRef = useRef(false);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       if (resetTimerRef.current != null) {
         clearTimeout(resetTimerRef.current);
       }
-    },
-    []
-  );
+    };
+  }, []);
 
   const startAnimation = useCallback(() => iconRef.current?.startAnimation(), []);
   const stopAnimation = useCallback(() => iconRef.current?.stopAnimation(), []);
@@ -49,6 +51,10 @@ const CopyButton = ({ text }: { text: string }) => {
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(text);
+      // The page can be gone by the time the browser has copied it.
+      if (!mountedRef.current) {
+        return;
+      }
       setCopied(true);
       if (resetTimerRef.current != null) {
         clearTimeout(resetTimerRef.current);

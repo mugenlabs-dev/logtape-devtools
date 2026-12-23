@@ -1,6 +1,13 @@
 import { play } from "cuelume";
 import type { ReactNode } from "react";
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
 type Theme = "dark" | "light";
 
@@ -89,36 +96,42 @@ const animateViewTransition = (x: number, y: number) => {
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const theme = useSyncExternalStore(subscribeToDomTheme, readDomTheme, getServerTheme);
 
-  const toggleTheme = useCallback(
-    (e?: React.MouseEvent) => {
-      const next = theme === "dark" ? "light" : "dark";
-      const reducedMotion = prefersReducedMotion();
+  // What the last click picked. The page gets it a moment later, when the view
+  // transition starts, and a second click must not pick the same one again.
+  const pickedTheme = useRef<Theme | null>(null);
 
-      if (!reducedMotion) {
-        playLightSwitchSound(next);
+  const toggleTheme = useCallback((e?: React.MouseEvent) => {
+    const next = (pickedTheme.current ?? readDomTheme()) === "dark" ? "light" : "dark";
+    pickedTheme.current = next;
+    const reducedMotion = prefersReducedMotion();
+
+    if (!reducedMotion) {
+      playLightSwitchSound(next);
+    }
+
+    const x = e?.clientX ?? window.innerWidth / 2;
+    const y = e?.clientY ?? 0;
+
+    const applyNext = () => {
+      applyTheme(next);
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // localStorage unavailable
       }
+    };
 
-      const x = e?.clientX ?? window.innerWidth / 2;
-      const y = e?.clientY ?? 0;
-
-      const applyNext = () => {
-        applyTheme(next);
-        try {
-          localStorage.setItem(THEME_KEY, next);
-        } catch {
-          // localStorage unavailable
-        }
-      };
-
-      if (!reducedMotion && typeof document.startViewTransition === "function") {
-        const transition = document.startViewTransition(applyNext);
-        void transition.ready.then(() => animateViewTransition(x, y));
-      } else {
-        applyNext();
-      }
-    },
-    [theme]
-  );
+    if (!reducedMotion && typeof document.startViewTransition === "function") {
+      const transition = document.startViewTransition(applyNext);
+      transition.ready
+        .then(() => animateViewTransition(x, y))
+        .catch(() => {
+          // Skipped, by a second click or a hidden tab. The theme still changes.
+        });
+    } else {
+      applyNext();
+    }
+  }, []);
 
   const contextValue = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 

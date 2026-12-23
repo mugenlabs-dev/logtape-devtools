@@ -24,7 +24,11 @@ export default defineConfig({
         test: {
           environment: "jsdom",
           globals: true,
-          include: ["packages/**/src/**/*.test.ts", "packages/**/src/**/*.test.tsx"],
+          include: [
+            "packages/**/src/**/*.test.ts",
+            "packages/**/src/**/*.test.tsx",
+            "apps/demo/src/**/*.test.ts",
+          ],
           name: "unit",
         },
       },

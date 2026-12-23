@@ -65,7 +65,13 @@ function withClient(fn: (client: PostHog) => void): void {
 }
 
 export function capturePageview(): void {
-  withClient((client) => client.capture("$pageview"));
+  // Read now: PostHog can load after the visitor has moved to another page, and
+  // would fill these in with that one. (It does so for the title, whatever is sent.)
+  const page = {
+    $current_url: window.location.href,
+    $pathname: window.location.pathname,
+  };
+  withClient((client) => client.capture("$pageview", page));
 }
 
 export function captureException(error: unknown): void {

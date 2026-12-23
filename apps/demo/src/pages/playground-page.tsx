@@ -1,4 +1,4 @@
-import { configure, getLogger, reset } from "@logtape/logtape";
+import { configure, getLogger } from "@logtape/logtape";
 import { createLogTapeDevtools } from "@mugenlabs/logtape-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -57,19 +57,21 @@ const { sink: devtoolsSink, plugin: devtoolsPlugin } = createLogTapeDevtools({
   sink: { captureStackTrace: true },
 });
 
-let configured = false;
+let setup: Promise<void> | null = null;
 
-async function setupLogTape() {
-  if (configured) {
-    await reset();
-  }
-  await configure({
+// Once, however often the page is opened: resetting LogTape disposes the sink,
+// and a disposed sink records nothing.
+function setupLogTape() {
+  setup ??= configure({
     loggers: [{ category: [], lowestLevel: "trace", sinks: ["devtools"] }],
     sinks: {
       devtools: devtoolsSink,
     },
+  }).catch((error: unknown) => {
+    setup = null;
+    throw error;
   });
-  configured = true;
+  return setup;
 }
 
 // --- Log generators ---

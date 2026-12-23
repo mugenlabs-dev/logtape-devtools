@@ -28,7 +28,8 @@ const useInViewRef = () => {
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        setInView(entries.some((entry) => entry.isIntersecting));
+        // Oldest first: the last one says where the demo is now.
+        setInView(entries.at(-1)?.isIntersecting ?? false);
       },
       { threshold: IN_VIEW_THRESHOLD }
     );
