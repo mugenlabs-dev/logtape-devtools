@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   emitAllLevels,
+  emitLog,
   openDevToolsPanel,
   waitForLogCount,
   waitForPlaygroundReady,
@@ -71,6 +72,25 @@ test.describe("DevTools Panel", () => {
     // At least 6 user-emitted logs + 1 meta log
     const rows = page.locator("[data-testid='log-row']");
     await expect(rows).toHaveCount(7, { timeout: 10_000 });
+  });
+
+  test("logs still reach the panel after leaving the playground and coming back", async ({
+    page,
+  }) => {
+    const header = page.locator("header");
+    await openDevToolsPanel(page);
+    await emitLog(page, "info");
+    // LogTape logs its own configuration first.
+    await waitForLogCount(page, 2);
+
+    await header.getByRole("link", { name: "Changelog" }).click();
+    await expect(page).toHaveURL(/\/changelog$/u);
+    await header.getByRole("link", { name: "Playground" }).click();
+    await waitForPlaygroundReady(page);
+    await openDevToolsPanel(page);
+    await emitLog(page, "info");
+
+    await waitForLogCount(page, 3);
   });
 
   test("shows all level badges", async ({ page }) => {

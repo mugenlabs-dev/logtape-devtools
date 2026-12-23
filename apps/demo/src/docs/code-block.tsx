@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { BundledLanguage, BundledTheme, HighlighterGeneric } from "shiki/bundle/web";
 import type { AnimatedIconHandle } from "../icons";
 import { CheckIcon, CopyIcon } from "../icons";
+import { captureException } from "../lib/analytics";
 
 // ---------------------------------------------------------------------------
 // Shiki highlighter (loaded once, cached)
@@ -13,12 +14,18 @@ let highlighterPromise: Promise<WebHighlighter> | null = null;
 // The web bundle only carries browser-relevant grammars, and the dynamic
 // import keeps shiki out of the initial landing-page chunk.
 const getHighlighter = () => {
-  highlighterPromise ??= import("shiki/bundle/web").then(({ createHighlighter }) =>
-    createHighlighter({
-      langs: ["typescript", "tsx", "bash"],
-      themes: ["github-dark"],
-    })
-  );
+  highlighterPromise ??= import("shiki/bundle/web")
+    .then(({ createHighlighter }) =>
+      createHighlighter({
+        langs: ["typescript", "tsx", "bash"],
+        themes: ["github-dark"],
+      })
+    )
+    .catch((error: unknown) => {
+      // Keep only a highlighter that loaded, so the next code block tries again.
+      highlighterPromise = null;
+      throw error;
+    });
   return highlighterPromise;
 };
 
@@ -50,18 +57,24 @@ const CopyButton = ({ text }: { text: string }) => {
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const iconRef = useRef<AnimatedIconHandle>(null);
+  const mountedRef = useRef(false);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       if (resetTimerRef.current != null) {
         clearTimeout(resetTimerRef.current);
       }
-    },
-    []
-  );
+    };
+  }, []);
 
   const handleCopy = useCallback(async () => {
     await navigator.clipboard.writeText(text);
+    // The page can be gone by the time the browser has copied it.
+    if (!mountedRef.current) {
+      return;
+    }
     setCopied(true);
     if (resetTimerRef.current != null) {
       clearTimeout(resetTimerRef.current);
@@ -142,7 +155,8 @@ export const CodeBlock = ({
         })
       );
     };
-    void load();
+    // The code stays readable without colours.
+    load().catch(captureException);
     return () => {
       cancelled = true;
     };

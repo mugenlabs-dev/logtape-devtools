@@ -48,6 +48,7 @@ const NavItem = ({
 export const SidebarNav = () => {
   const [activeId, setActiveId] = useState("");
   const isClickScrolling = useRef(false);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     // Watch each whole section, not its heading, so the mark is right in the
@@ -80,7 +81,10 @@ export const SidebarNav = () => {
       observer.observe(section);
     }
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      clearTimeout(clickTimer.current);
+    };
   }, []);
 
   // The link itself scrolls. While it does, the sections passing by must not
@@ -88,7 +92,9 @@ export const SidebarNav = () => {
   const handleClick = useCallback((id: string) => {
     setActiveId(id);
     isClickScrolling.current = true;
-    setTimeout(() => {
+    // A quick second pick starts the wait again.
+    clearTimeout(clickTimer.current);
+    clickTimer.current = setTimeout(() => {
       isClickScrolling.current = false;
     }, 800);
   }, []);
