@@ -6,6 +6,29 @@ import type { SiteChange } from "../changelog/types";
  */
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: "2026-12-23",
+    items: [
+      {
+        tag: "Playground",
+        text: "Logs keep reaching the panel when you leave the playground and come back. After the first visit it recorded none until a reload.",
+      },
+      {
+        tag: "Playground",
+        text: "In a narrow panel, going back from a log puts the focus on its row, and a new log no longer takes it from the search field.",
+      },
+      {
+        tag: "Docs",
+        text: "The section list keeps its mark on the section you picked when you pick two in quick succession, and code blocks get their colours on your next visit to the page if the highlighter failed to load.",
+      },
+      {
+        tag: "Fix",
+        text: "Two quick clicks on the theme button bring back the theme you started with.",
+      },
+    ],
+    prs: [63],
+    title: "A playground that keeps logging, and steadier focus",
+  },
+  {
     date: "2026-12-21",
     items: [
       {
