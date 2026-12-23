@@ -420,6 +420,36 @@ export const NarrowPanelBackToTheList: Story = {
   },
 };
 
+export const NarrowPanelBackLeavesTheFocusAlone: Story = {
+  decorators: NarrowPanel.decorators,
+  play: async ({ canvas, userEvent, step }) => {
+    const search = canvas.getByTestId("search-input");
+    // The panel finds out how wide it is after its first render.
+    await waitFor(() =>
+      expect(canvas.getByTestId("logtape-devtools-panel")).toHaveStyle({ flexDirection: "column" })
+    );
+    const [row] = await canvas.findAllByTestId("log-row");
+    const record = row.dataset.ltRecord;
+    await userEvent.click(row);
+    await canvas.findByTestId("log-detail");
+
+    await step("Back focuses the row once the list has drawn it", async () => {
+      await userEvent.click(canvas.getByTestId("back-to-list"));
+      await waitFor(() => expect(document.activeElement).toHaveAttribute("data-lt-record", record));
+    });
+
+    await step("A focus the user moves right after Back stays there", async () => {
+      await userEvent.click((await canvas.findAllByTestId("log-row"))[0]);
+      canvas.getByTestId("back-to-list").click();
+      await waitFor(() => expect(search).toBeVisible());
+      search.focus();
+      getActiveStoryStore().addRecord(makeRecord({ level: "info", messageText: "arrives later" }));
+      await canvas.findByText("arrives later");
+      await expect(search).toHaveFocus();
+    });
+  },
+};
+
 /** The height TanStack DevTools 0.10 gives a plugin's panel when the shell is at its default size. */
 const SHELL_PANEL_HEIGHT = "272px";
 

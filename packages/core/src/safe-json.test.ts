@@ -98,4 +98,14 @@ describe("safeStringify", () => {
   it("supports indentation", () => {
     expect(safeStringify({ a: 1 }, 2)).toBe('{\n  "a": 1\n}');
   });
+
+  it("does not throw for a value that has no string form either", () => {
+    const value = Object.defineProperty(Object.create(null), "boom", {
+      enumerable: true,
+      get: () => {
+        throw new Error("nope");
+      },
+    }) as unknown;
+    expect(safeStringify(value)).toBe("[Unreadable]");
+  });
 });

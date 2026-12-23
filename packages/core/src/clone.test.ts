@@ -138,6 +138,36 @@ describe("createRecordCloner", () => {
     expect(set.has("[Truncated: 2 more entries]")).toBe(true);
   });
 
+  it("keeps Map entries whose keys copy to the same text", () => {
+    const source = new Map<unknown, string>([
+      [() => undefined, "first"],
+      [() => undefined, "second"],
+      ["[Function anonymous]", "third"],
+    ]);
+    expect([...(clone(source) as Map<unknown, unknown>)]).toStrictEqual([
+      ["[Function anonymous]", "first"],
+      ["[Function anonymous] (2)", "second"],
+      ["[Function anonymous] (3)", "third"],
+    ]);
+  });
+
+  it("keeps Set entries that copy to the same text", () => {
+    const source = new Set<unknown>([() => undefined, () => undefined, "[Function anonymous]"]);
+    expect([...(clone(source) as Set<unknown>)]).toStrictEqual([
+      "[Function anonymous]",
+      "[Function anonymous] (2)",
+      "[Function anonymous] (3)",
+    ]);
+  });
+
+  it("counts the rest of a Map that has a key named like the marker", () => {
+    const entries = Array.from({ length: MAX_ENTRIES + 2 }, (_, i): [unknown, number] => [i, i]);
+    entries[0] = ["[Truncated]", 0];
+    const map = clone(new Map(entries)) as Map<unknown, unknown>;
+    expect(map.get("[Truncated]")).toBe(0);
+    expect(map.get("[Truncated] (2)")).toBe("[Truncated: 2 more entries]");
+  });
+
   it("cuts strings longer than MAX_STRING_LENGTH", () => {
     const copy = clone("x".repeat(MAX_STRING_LENGTH + 7)) as string;
     expect(copy.startsWith("x".repeat(MAX_STRING_LENGTH))).toBe(true);

@@ -95,6 +95,53 @@ describe("createLogStore", () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
+  it("tells every listener about a change when one of them throws", () => {
+    const tasks: (() => void)[] = [];
+    vi.stubGlobal("queueMicrotask", (task: () => void) => tasks.push(task));
+    try {
+      const store = createLogStore();
+      const listener = vi.fn();
+      store.subscribe(() => {
+        throw new Error("broken listener");
+      });
+      store.subscribe(listener);
+      store.addRecord(makeRecord());
+
+      const errors: unknown[] = [];
+      // Tasks can queue more tasks: the store reports the error in one.
+      for (const task of tasks) {
+        try {
+          task();
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      // The error is not swallowed.
+      expect(errors).toStrictEqual([new Error("broken listener")]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps a subscription when the same function's other one ends", async () => {
+    const store = createLogStore();
+    const listener = vi.fn();
+    const unsubscribeFirst = store.subscribe(listener);
+    const unsubscribeSecond = store.subscribe(listener);
+
+    unsubscribeFirst();
+    unsubscribeFirst();
+    expect(store.hasListeners()).toBe(true);
+    store.addRecord(makeRecord());
+    await flush();
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsubscribeSecond();
+    expect(store.hasListeners()).toBe(false);
+  });
+
   it("reports whether it has listeners", () => {
     const store = createLogStore();
     expect(store.hasListeners()).toBe(false);

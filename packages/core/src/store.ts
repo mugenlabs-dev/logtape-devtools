@@ -100,7 +100,14 @@ export function createLogStore(options?: LogStoreOptions): LogStore {
 
   function emit() {
     for (const listener of listeners) {
-      listener();
+      try {
+        listener();
+      } catch (error) {
+        // Report it like any uncaught error, without keeping the others waiting.
+        schedule(() => {
+          throw error;
+        });
+      }
     }
   }
 
@@ -178,9 +185,12 @@ export function createLogStore(options?: LogStoreOptions): LogStore {
       }
     },
     subscribe: (listener) => {
-      listeners.add(listener);
+      // Its own function, so subscribing the same listener twice makes two
+      // subscriptions, and ending one leaves the other.
+      const subscription = () => listener();
+      listeners.add(subscription);
       return () => {
-        listeners.delete(listener);
+        listeners.delete(subscription);
       };
     },
   };
