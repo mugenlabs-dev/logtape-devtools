@@ -165,6 +165,10 @@ export const LogList = ({
       return;
     }
     isAtBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD;
+    // Back at the newest logs: pick up from here once the focus leaves.
+    if (isAtBottomRef.current && holdRef.current !== null) {
+      holdRef.current = { following: true, scrollTop: el.scrollTop };
+    }
   }, []);
 
   if (records.length === 0) {

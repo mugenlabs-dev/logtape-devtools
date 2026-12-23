@@ -159,6 +159,52 @@ export const FocusedRowIsEvicted: Story = {
   render: (args) => <LiveList {...args} />,
 };
 
+/** Lets the list hear about a scroll and draw what it brought into view. */
+const frames = async (count: number) => {
+  for (let i = 0; i < count; i += 1) {
+    await new Promise(requestAnimationFrame);
+  }
+};
+
+export const ScrollingBackToTheEndFollowsAgain: Story = {
+  args: {
+    records: numbered(30),
+  },
+  play: async ({ canvas, userEvent, step }) => {
+    await canvas.findByText("Log entry 30");
+    const list = canvas.getByTestId("log-list");
+
+    await step("Scroll up, then put the keyboard on a row", async () => {
+      // The list may still be settling at its end, so scroll until it stays up.
+      await waitFor(async () => {
+        list.scrollTop = 100;
+        await frames(5);
+        await expect(list.scrollTop).toBe(100);
+      });
+      await userEvent.keyboard("{Shift}");
+      const [row] = canvas.getAllByTestId("log-row").slice(-1);
+      row.focus({ preventScroll: true });
+      await expect(row.matches(":focus-visible")).toBe(true);
+    });
+
+    await step("Scroll back to the end, and new logs still wait", async () => {
+      list.scrollTop = list.scrollHeight;
+      await frames(5);
+      updateRecords((records) => [...records, ...numbered(40, 31)]);
+      await canvas.findByText("Log entry 35");
+      // The row is there before the list has decided whether to follow it.
+      await frames(5);
+      await expect(canvas.queryByText("Log entry 70")).not.toBeInTheDocument();
+    });
+
+    await step("The list catches up once the focus leaves it", async () => {
+      (document.activeElement as HTMLElement).blur();
+      await canvas.findByText("Log entry 70");
+    });
+  },
+  render: (args) => <LiveList {...args} />,
+};
+
 export const KeyboardFocusHoldsTheList: Story = {
   args: {
     records: numbered(30),

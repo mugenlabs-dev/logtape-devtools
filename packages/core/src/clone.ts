@@ -67,6 +67,19 @@ function copyArray(value: unknown[], copy: unknown[], clone: Clone, depth: numbe
   }
 }
 
+/**
+ * Different Map keys or Set entries can copy to the same value: two functions
+ * without a name, or two long strings with the same start. Number the later
+ * ones, so that no entry takes another's place.
+ */
+function unusedKey(copy: Map<unknown, unknown> | Set<unknown>, key: unknown): unknown {
+  let unused = key;
+  for (let n = 2; copy.has(unused); n += 1) {
+    unused = `${String(key)} (${n})`;
+  }
+  return unused;
+}
+
 function copyMap(
   value: Map<unknown, unknown>,
   copy: Map<unknown, unknown>,
@@ -75,20 +88,20 @@ function copyMap(
 ): void {
   for (const [key, entry] of value) {
     if (copy.size === MAX_ENTRIES) {
-      copy.set(truncatedKey, more(value.size - MAX_ENTRIES, "entries"));
+      copy.set(unusedKey(copy, truncatedKey), more(value.size - MAX_ENTRIES, "entries"));
       return;
     }
-    copy.set(clone(key, depth), clone(entry, depth));
+    copy.set(unusedKey(copy, clone(key, depth)), clone(entry, depth));
   }
 }
 
 function copySet(value: Set<unknown>, copy: Set<unknown>, clone: Clone, depth: number): void {
   for (const entry of value) {
     if (copy.size === MAX_ENTRIES) {
-      copy.add(more(value.size - MAX_ENTRIES, "entries"));
+      copy.add(unusedKey(copy, more(value.size - MAX_ENTRIES, "entries")));
       return;
     }
-    copy.add(clone(entry, depth));
+    copy.add(unusedKey(copy, clone(entry, depth)));
   }
 }
 

@@ -80,7 +80,8 @@ function createReplacer(): (this: unknown, key: string, value: unknown) => unkno
  *
  * Errors, Maps, Sets, BigInts, symbols and functions are rendered in a readable
  * form instead of being dropped, circular references become `"[Circular]"`,
- * and anything still unserializable falls back to `String(value)`.
+ * and anything still unserializable falls back to `String(value)`, or to
+ * `"[Unreadable]"` when that throws too.
  */
 export function safeStringify(value: unknown, indent?: number): string {
   try {
@@ -91,5 +92,10 @@ export function safeStringify(value: unknown, indent?: number): string {
   } catch {
     // A throwing `toJSON` or getter — fall through.
   }
-  return String(value);
+  try {
+    return String(value);
+  } catch {
+    // No string form, e.g. an object without a prototype.
+    return "[Unreadable]";
+  }
 }

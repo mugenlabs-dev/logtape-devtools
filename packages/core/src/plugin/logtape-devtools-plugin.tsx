@@ -108,8 +108,8 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
   // While paused, subscribe a listener that ignores changes, so coalesced store
   // flushes do not re-render the panel/toolbar/virtualizer. It still counts as a
   // listener, so the sink keeps capturing callers for logs that arrive during
-  // the pause. The store keeps listeners in a Set, so each subscription gets its
-  // own function. Resuming recreates the subscribe callback and
+  // the pause. A custom store may keep listeners in a Set, so each subscription
+  // gets its own function. Resuming recreates the subscribe callback and
   // useSyncExternalStore re-reads the live snapshot.
   const subscribe = useCallback(
     (onStoreChange: () => void) => store.subscribe(paused ? () => undefined : onStoreChange),
@@ -174,35 +174,61 @@ export const LogTapeDevtoolsPlugin = ({ store, theme: themeName = "dark" }: Prop
 
   // Closing the pane takes its close button off the page. Focus goes back to
   // the row that opened it, or it would fall back to the document.
+  const hasRows = filteredRecords.length > 0;
   const rowToFocus = useRef<string | null>(null);
   const handleDetailClose = useCallback(() => {
     rowToFocus.current = openRecord?.id ?? null;
     setOpenRecord(null);
   }, [openRecord]);
-  useEffect(() => {
-    const id = rowToFocus.current;
-    if (id === null) {
-      return;
-    }
-    const list = listRef.current;
-    const rows = [...(list?.querySelectorAll<HTMLElement>("[data-lt-row]") ?? [])];
-    const row = rows.find((element) => element.dataset.ltRecord === id);
-    if (row) {
-      rowToFocus.current = null;
-      row.focus();
-      return;
-    }
-    // The row is gone: filtered out, evicted or scrolled away. Take one that is
-    // there, without moving the list, or the search field when there is none.
-    // In a narrow panel the list was hidden, and draws its rows a moment after it is back.
-    const fallback =
-      filteredRecords.length > 0
+  const focusRow = useCallback(
+    (list: HTMLElement, id: string) => {
+      const rows = [...list.querySelectorAll<HTMLElement>("[data-lt-row]")];
+      const row = rows.find((element) => element.dataset.ltRecord === id);
+      if (row) {
+        rowToFocus.current = null;
+        row.focus();
+        return;
+      }
+      // The row is gone: filtered out, evicted or scrolled away. Take one that is
+      // there, without moving the list, or the search field when there is none.
+      const fallback = hasRows
         ? rows[0]
-        : list?.querySelector<HTMLElement>("[data-lt-search] input");
-    if (fallback) {
-      rowToFocus.current = null;
-      fallback.focus({ preventScroll: true });
+        : list.querySelector<HTMLElement>("[data-lt-search] input");
+      if (fallback) {
+        rowToFocus.current = null;
+        fallback.focus({ preventScroll: true });
+      }
+    },
+    [hasRows]
+  );
+  useEffect(() => {
+    const list = listRef.current;
+    const id = rowToFocus.current;
+    if (id === null || list === null) {
+      return;
     }
+    focusRow(list, id);
+    if (rowToFocus.current === null) {
+      return;
+    }
+    // In a narrow panel the list was hidden, and draws its rows a moment after
+    // it is back, without a render of the panel. Wait for them, unless the user
+    // moves the focus first.
+    const page = list.ownerDocument;
+    const observer = new MutationObserver(() => {
+      if (rowToFocus.current !== null) {
+        focusRow(list, rowToFocus.current);
+      }
+    });
+    const forget = () => {
+      rowToFocus.current = null;
+    };
+    observer.observe(list, { childList: true, subtree: true });
+    page.addEventListener("focusin", forget);
+    return () => {
+      observer.disconnect();
+      page.removeEventListener("focusin", forget);
+    };
   });
 
   const isDetailShown = openRecord !== null;
